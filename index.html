@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GSTSim — Free GST Portal Simulator & Exam Practice</title>
+  <meta name="description" content="Practice GST filing on a free simulated GST portal. Courses, quizzes, mock exams and a full portal simulator — no subscription needed.">
+  <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+  <header id="site-header">
+    <div class="header-inner">
+      <a href="#/" class="brand">
+        <span class="brand-badge">GST</span>
+        <span class="brand-text">GSTSim <small>Free Practice Portal</small></span>
+      </a>
+      <nav class="main-nav" id="main-nav">
+        <a href="#/" data-nav="home">Home</a>
+        <a href="#/courses" data-nav="courses">Courses</a>
+        <a href="#/simulator" data-nav="simulator">Portal Simulator</a>
+        <a href="#/exam" data-nav="exam">Mock Exam</a>
+        <a href="#/progress" data-nav="progress">My Progress</a>
+      </nav>
+      <button class="nav-toggle" id="nav-toggle" aria-label="Toggle menu">☰</button>
+    </div>
+  </header>
+
+  <main id="app"><!-- views render here --></main>
+
+  <footer id="site-footer">
+    <div class="footer-inner">
+      <div class="footer-col">
+        <div class="brand"><span class="brand-badge">GST</span><span class="brand-text">GSTSim</span></div>
+        <p>A free, risk-free GST practice environment. Learn portal workflows, filing, and GST law without penalties, subscriptions, or credits.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Practice</h4>
+        <a href="#/simulator">GST Portal Simulator</a>
+        <a href="#/courses">Courses & Lessons</a>
+        <a href="#/exam">Mock Exam</a>
+      </div>
+      <div class="footer-col">
+        <h4>Simulator</h4>
+        <a href="#/simulator">GSTR-1 & GSTR-3B</a>
+        <a href="#/simulator">e-Way Bill & e-Invoice</a>
+        <a href="#/simulator">Challan & Ledgers</a>
+      </div>
+      <div class="footer-col">
+        <h4>Disclaimer</h4>
+        <p>This is an educational simulation. It is not affiliated with the Government of India, CBIC, or GSTN. Always file on the official portal <strong>gst.gov.in</strong>.</p>
+      </div>
+    </div>
+    <div class="footer-bottom">© <span id="year"></span> GSTSim — Built for students & professionals. Free forever.</div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/exam-data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/simulator.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
