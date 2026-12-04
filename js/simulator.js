@@ -31,7 +31,7 @@ const Simulator = (() => {
   };
   const RATES = [0,5,12,18,28];
   const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
-  const PROTECTED = ["dashboard","returns","gstr1","gstr3b","annual","ewaybill","einvoice","payments","ledgers","rcm","filingstatus"];
+  const PROTECTED = ["dashboard","returns","gstr1","gstr3b","annual","ewaybill","einvoice","ledgers","rcm","filingstatus"];
 
   /* ---------------- utilities ---------------- */
   function arn(){ return "AA" + String(Date.now()).slice(-13); }
@@ -486,10 +486,12 @@ const Simulator = (() => {
   }
 
   /* ---------------- FILE RETURNS (Images 2 & 4) ---------------- */
+  const Q_MONTHS = { 1:[4,5,6], 2:[7,8,9], 3:[10,11,12], 4:[1,2,3] };
   function vReturns(){
     const p = DB.sim.period, k = periodKey(p);
     const g1 = DB.sim.gstr1Filed[k], g3 = DB.sim.gstr3bFiled[k];
     const q = quarterOf(p);
+    const qMonths = Q_MONTHS[q] || [4,5,6];
     const retCard = (title, form, sub, body) => `
       <div class="ret-card">
         <div class="ret-card-head"><span class="t">${title}</span><span class="f">${form}${sub?`<small>${sub}</small>`:""}</span></div>
@@ -508,9 +510,9 @@ const Simulator = (() => {
           <div class="returns-filter mb">
             <div class="sim-field"><label>Financial Year <span class="req">•</span></label><select name="fy">${fyOptions()}</select></div>
             <div class="sim-field"><label>Quarter <span class="req">•</span></label>
-              <select name="quarter">${[1,2,3,4].map(n=>`<option value="${n}" ${n===q?"selected":""}>Quarter ${n} (${["Apr - Jun","Jul - Sep","Oct - Dec","Jan - Mar"][n-1]})</option>`).join("")}</select></div>
+              <select name="quarter" id="ret-quarter">${[1,2,3,4].map(n=>`<option value="${n}" ${n===q?"selected":""}>Quarter ${n} (${["Apr - Jun","Jul - Sep","Oct - Dec","Jan - Mar"][n-1]})</option>`).join("")}</select></div>
             <div class="sim-field"><label>Period <span class="req">•</span></label>
-              <select name="month">${MONTHS.map((m,i)=>`<option value="${i+1}" ${i+1===p.month?"selected":""}>${m}</option>`).join("")}</select></div>
+              <select name="month" id="ret-month">${qMonths.map(m=>`<option value="${m}" ${m===p.month?"selected":""}>${MONTHS[m-1]}</option>`).join("")}</select></div>
             <div><button class="sim-btn" type="submit" id="returns-search">SEARCH</button></div>
           </div>
         </form>
@@ -650,7 +652,7 @@ const Simulator = (() => {
     const cash = DB.sim.ledger.cash;
     const canPay = cash >= c.totalPayable;
     const dis = filed ? "disabled" : "";
-    const cell = (name, val) => `<input class="cell-in" data-cell="${name}" type="number" step="0.01" value="${num(val)}" ${dis}>`;
+    const cell = (name, val) => `<input class="cell-in" data-cell="${name}" type="number" step="0.01" value="${Number(val||0).toFixed(2)}" ${dis}>`;
     return `
     <div class="sim-page">
       ${crumb([["Dashboard","dashboard"],["Returns","returns"],["GSTR-3B","gstr3b"],["Outward and Reverse Charge Inward","gstr3b"]])}
@@ -685,7 +687,7 @@ const Simulator = (() => {
           <table class="sim-table">
             <tbody>
               <tr><td>ITC available (purchases + RCM)</td><td class="num">${num(c.itcAvailable)}</td></tr>
-              <tr><td>ITC reversed</td><td class="num"><input class="cell-in" id="itc-reversed" type="number" step="0.01" value="${num(c.itcReversed)}" style="max-width:180px" ${dis}></td></tr>
+              <tr><td>ITC reversed</td><td class="num"><input class="cell-in" id="itc-reversed" type="number" step="0.01" value="${Number(c.itcReversed||0).toFixed(2)}" style="max-width:180px" ${dis}></td></tr>
               <tr><td><b>Net ITC</b></td><td class="num"><b>${num(c.netItc)}</b></td></tr>
             </tbody>
           </table>
@@ -1265,6 +1267,12 @@ const Simulator = (() => {
     if(vp) vp.addEventListener("click", e => { e.preventDefault(); openAccountModal(); });
 
     // returns page
+    const rq = document.getElementById("ret-quarter");
+    const rm = document.getElementById("ret-month");
+    if(rq && rm) rq.addEventListener("change", () => {
+      const qm = Q_MONTHS[parseInt(rq.value,10)] || [4,5,6];
+      rm.innerHTML = qm.map(m => `<option value="${m}">${MONTHS[m-1]}</option>`).join("");
+    });
     const rf = document.getElementById("returns-form");
     if(rf) rf.addEventListener("submit", e => {
       e.preventDefault();
