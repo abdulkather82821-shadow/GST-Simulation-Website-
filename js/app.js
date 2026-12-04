@@ -19,28 +19,26 @@ function shuffle(arr){
   return a;
 }
 function setNav(active){
-  document.querySelectorAll(".main-nav a").forEach(a => a.classList.toggle("active", a.dataset.nav===active));
+  document.querySelectorAll("#top-edu-links a").forEach(a => a.classList.toggle("active", a.dataset.nav===active));
 }
 
 /* ---------------- router ---------------- */
 function route(){
   const hash = location.hash || "#/";
   const parts = hash.replace(/^#\/?/,"").split("/").filter(Boolean);
-  const app = document.getElementById("app");
   window.scrollTo(0,0);
   stopExamTimer();
 
-  if(parts.length === 0){ setNav("home"); app.innerHTML = vHome(); bindHome(); return; }
-  if(parts[0] === "courses"){ setNav("courses"); app.innerHTML = vCourses(); return; }
-  if(parts[0] === "course" && parts[1]){ setNav("courses"); app.innerHTML = vCourseDetail(parts[1]); return; }
-  if(parts[0] === "lesson" && parts[1] && parts[2]){ setNav("courses"); app.innerHTML = vLesson(parts[1], parts[2]); bindLesson(parts[1], parts[2]); return; }
-  if(parts[0] === "simulator"){ setNav("simulator"); Simulator.render(); return; }
-  if(parts[0] === "exam" && parts[1] === "run"){ setNav("exam"); app.innerHTML = vExamRun(); bindExamRun(); return; }
-  if(parts[0] === "exam" && parts[1] === "result"){ setNav("exam"); app.innerHTML = vExamResult(); return; }
-  if(parts[0] === "exam"){ setNav("exam"); app.innerHTML = vExamSetup(); bindExamSetup(); return; }
-  if(parts[0] === "certificate"){ setNav("exam"); app.innerHTML = vCertificate(); return; }
-  if(parts[0] === "progress"){ setNav("progress"); app.innerHTML = vProgress(); bindProgress(); return; }
-  setNav("home"); app.innerHTML = vHome(); bindHome();
+  if(parts.length === 0 || parts[0] === "simulator"){ setNav("simulator"); Simulator.render(); return; }
+  if(parts[0] === "courses"){ setNav("courses"); Simulator.renderChrome(vCourses(), "courses"); return; }
+  if(parts[0] === "course" && parts[1]){ setNav("courses"); Simulator.renderChrome(vCourseDetail(parts[1]), "courses"); return; }
+  if(parts[0] === "lesson" && parts[1] && parts[2]){ setNav("courses"); Simulator.renderChrome(vLesson(parts[1], parts[2]), "courses"); bindLesson(parts[1], parts[2]); return; }
+  if(parts[0] === "exam" && parts[1] === "run"){ setNav("exam"); Simulator.renderChrome(vExamRun(), "exam"); bindExamRun(); return; }
+  if(parts[0] === "exam" && parts[1] === "result"){ setNav("exam"); Simulator.renderChrome(vExamResult(), "exam"); return; }
+  if(parts[0] === "exam"){ setNav("exam"); Simulator.renderChrome(vExamSetup(), "exam"); bindExamSetup(); return; }
+  if(parts[0] === "certificate"){ setNav("exam"); Simulator.renderChrome(vCertificate(), "exam"); return; }
+  if(parts[0] === "progress"){ setNav("progress"); Simulator.renderChrome(vProgress(), "progress"); bindProgress(); return; }
+  setNav("simulator"); Simulator.render();
 }
 window.addEventListener("hashchange", route);
 
@@ -502,7 +500,7 @@ function vCertificate(){
       <p class="mt"><a class="btn btn-primary" href="#/exam">Take the Mock Exam →</a></p></div>
     </div></section>`;
   }
-  const verifyId = "GSTSIM-" + String(Date.now()).slice(-8);
+  const verifyId = "GSTSIM-" + String(best.date).replace(/\D/g,"") + "-" + best.score;
   return `<section class="section"><div class="container">
     <div class="certificate">
       <div style="font-size:44px">🎓</div>
@@ -562,11 +560,4 @@ function bindProgress(){
 }
 
 /* ---------------- boot ---------------- */
-document.getElementById("year").textContent = new Date().getFullYear();
-document.getElementById("nav-toggle").addEventListener("click", () => {
-  document.getElementById("main-nav").classList.toggle("open");
-});
-document.querySelectorAll(".main-nav a").forEach(a => a.addEventListener("click", () => {
-  document.getElementById("main-nav").classList.remove("open");
-}));
 route();
