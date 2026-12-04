@@ -39,8 +39,10 @@ img{max-width:100%}
 .sim-user .uname{font-weight:700;cursor:pointer;color:#fff}
 .sim-bell{position:relative;font-size:19px;cursor:default}
 .sim-bell i{position:absolute;top:-5px;right:-8px;background:#1abc9c;color:#fff;font-size:10px;font-style:normal;border-radius:50%;width:16px;height:16px;display:flex;align-items:center;justify-content:center;font-weight:700}
-.sim-login-btn{background:none;border:none;color:#fff;font-weight:600;font-size:13.5px;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
-.sim-login-btn:hover{text-decoration:underline}
+.sim-login-btn{background:#fff;border:1px solid #fff;color:#0b2149;font-weight:700;font-size:12.5px;padding:6px 14px;border-radius:2px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;text-transform:uppercase;letter-spacing:.3px}
+.sim-login-btn:hover{background:#dbeafe;text-decoration:none}
+.sim-reg-btn{background:transparent;border:1px solid rgba(255,255,255,.75);color:#fff;font-weight:700;font-size:12.5px;padding:6px 14px;border-radius:2px;cursor:pointer;text-transform:uppercase;letter-spacing:.3px}
+.sim-reg-btn:hover{background:rgba(255,255,255,.14)}
 
 .sim-nav{background:var(--nav-blue);box-shadow:0 2px 4px rgba(0,0,0,.15)}
 .sim-nav-inner{max-width:1280px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:stretch}
@@ -218,8 +220,14 @@ img{max-width:100%}
 .mt{margin-top:14px}.mb{margin-bottom:14px}
 .flex{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .flex-between{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.sim-footer{background:var(--navy);color:#cfe0ff;padding:14px 16px;text-align:center;font-size:12.5px;margin-top:auto}
-.sim-footer a{color:#f5b301}
+.sim-footer{background:#122a54;color:#cfe0ff;font-size:12.5px;margin-top:auto}
+.sim-footer-cols{max-width:1280px;margin:0 auto;padding:22px 16px;display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.sim-footer-cols h4{color:#67e8f9;font-size:13.5px;margin-bottom:10px;font-weight:700;border-bottom:1px solid rgba(255,255,255,.14);padding-bottom:6px}
+.sim-footer-cols a{display:block;color:#dbeafe;padding:3px 0;font-size:12.5px}
+.sim-footer-cols a:hover{color:#f5b301;text-decoration:underline}
+.sim-footer-bottom{background:#071734;color:#b8c9e8;padding:10px 16px;text-align:center;font-size:12px;border-top:1px solid rgba(255,255,255,.1)}
+.sim-footer-bottom a{color:#f5b301}
+.home-helpdesk{margin-top:20px;background:#f5f7fa;border:1px solid #d5dce6;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;font-size:13px}
 
 /* ---------- Courses, Quizzes, Mock Exam, Certificate, Progress ---------- */
 .section{padding:28px 0 40px}
@@ -317,6 +325,7 @@ details.faq p{color:var(--muted);margin-top:8px;font-size:13.5px}
 @media(max-width:960px){
   .returns-grid,.returns-filter{grid-template-columns:1fr 1fr}
   .dash-grid,.home-grid,.exam-grid,.grid-3{grid-template-columns:1fr}
+  .sim-footer-cols{grid-template-columns:repeat(2,1fr)}
   .sim-form,.help-box,.grid-2{grid-template-columns:1fr}
   .result-grid,.progress-summary{grid-template-columns:1fr 1fr}
   .palette{position:static}
@@ -324,7 +333,7 @@ details.faq p{color:var(--muted);margin-top:8px;font-size:13.5px}
   .hero-honeycomb-svg{height:200px}
 }
 @media(max-width:640px){
-  .returns-grid,.returns-filter{grid-template-columns:1fr}
+  .returns-grid,.returns-filter,.sim-footer-cols{grid-template-columns:1fr}
   .reg-wrap{padding:18px 16px}
   .hero-edu-overlay{position:static;max-width:none;border-radius:0}
 }

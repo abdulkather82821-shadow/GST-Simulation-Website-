@@ -257,7 +257,7 @@ const Simulator = (() => {
         <div class="sim-user">
           ${loggedIn
             ? `<span class="uname" id="sim-user-menu">👤 ${esc(t.legalName)} ▾</span><span class="sim-bell" id="sim-bell-btn" style="cursor:pointer" title="View Notices / Orders">🔔<i>${openNotices}</i></span>`
-            : `<button class="sim-login-btn" data-view="login">➜ Login</button>`}
+            : `<button class="sim-reg-btn" data-view="registration">Register</button><button class="sim-login-btn" data-view="login">Login</button>`}
         </div>
       </div>
     </div>`;
@@ -338,19 +338,54 @@ const Simulator = (() => {
     </div></div>`;
   }
 
+  function footerHtml(includeReset){
+    return `<div class="sim-footer">
+      <div class="sim-footer-cols">
+        <div>
+          <h4>About GST</h4>
+          <a href="#/" data-view="gstlaw">GST Council &amp; Acts</a>
+          <a href="#/courses">GST Learning Modules (44)</a>
+          <a href="#/" data-view="duedates">GST Compliance Calendar</a>
+          <a href="#/sample-data">Student Sample Practice Data</a>
+        </div>
+        <div>
+          <h4>Website Policies</h4>
+          <a href="#/" data-view="help">Educational Simulation Policy</a>
+          <a href="#/" data-view="help">Local Browser Storage Privacy</a>
+          ${includeReset?`<a href="#" id="sim-reset">Reset Simulator Data</a>`:`<a href="#/">Open GST Portal Home</a>`}
+        </div>
+        <div>
+          <h4>Related Portals (Simulated)</h4>
+          <a href="#/" data-view="home">GST Common Portal</a>
+          <a href="#/" data-view="ewaybill">e-Way Bill System</a>
+          <a href="#/" data-view="einvoice">e-Invoice (IRP) System</a>
+          <a href="#/" data-view="refunds">Refunds (RFD-01)</a>
+        </div>
+        <div>
+          <h4>Help and Taxpayer Facilities</h4>
+          <a href="#/" data-view="help">Help &amp; Taxpayer Facilities</a>
+          <a href="#/" data-view="userservices">Search HSN / SAC Code</a>
+          <a href="#/" data-view="grievance">Grievance Redressal</a>
+          <a href="#/exam">Free GST Mock Exam (120 Qs)</a>
+        </div>
+      </div>
+      <div class="sim-footer-bottom">
+        <b>Educational Simulation Only</b> — Not affiliated with the Government of India, CBIC, or GSTN. Always file real GST returns at <b>gst.gov.in</b>.
+        &nbsp;|&nbsp; <a href="#/sample-data">Sample Data</a>
+        &nbsp;|&nbsp; <a href="#/courses">Courses</a>
+        &nbsp;|&nbsp; <a href="#/exam">Mock Exam</a>
+        &nbsp;|&nbsp; <a href="#/progress">My Progress</a>
+      </div>
+    </div>`;
+  }
+
   function layout(content){
     const loggedIn = DB.sim.loggedIn;
     return `<div class="sim-shell">
       ${headerHtml(loggedIn)}
       ${navHtml(loggedIn)}
       ${content}
-      <div class="sim-footer">
-        <b>Educational Simulation Only</b> — Not affiliated with the Government of India, CBIC, or GSTN. Always file real returns on <b>gst.gov.in</b>.
-        &nbsp;|&nbsp; <a href="#/sample-data">Sample Practice Data</a>
-        &nbsp;|&nbsp; <a href="#/courses">Courses (44 Modules)</a>
-        &nbsp;|&nbsp; <a href="#/exam">Mock Exam (120 Qs)</a>
-        &nbsp;|&nbsp; <a href="#" id="sim-reset">Reset simulator data</a>
-      </div>
+      ${footerHtml(true)}
     </div>`;
   }
 
@@ -460,7 +495,7 @@ const Simulator = (() => {
     <div class="sim-hero">
       ${honeycombHeroSvg()}
     </div>
-    <div class="sim-ticker">⚠ EDUCATIONAL SIMULATION ONLY — This website is a GST practice simulator for educational purposes only. Not affiliated with Govt. of India / GSTN. <a href="#/" data-view="${DB.sim.loggedIn?"dashboard":"login"}" style="color:#0b2149;text-decoration:underline;margin-left:8px">${DB.sim.loggedIn?"Go to Dashboard →":"Login to Practice →"}</a></div>
+    <div class="sim-ticker">IMPORTANT: GSTR-1 due 11th · GSTR-3B due 20th · <span style="color:#0b2149">EDUCATIONAL SIMULATION ONLY (Practice Portal)</span> — <a href="#/" data-view="${DB.sim.loggedIn?"dashboard":"login"}" style="color:#0b2149;text-decoration:underline">${DB.sim.loggedIn?"Go to Dashboard →":"Login to Practice →"}</a> &nbsp;|&nbsp; <a href="#/sample-data" style="color:#1b5a9e;text-decoration:underline">Load Sample Data</a></div>
     <div class="sim-page" style="background:#fff;border-left:1px solid #e1e6ef;border-right:1px solid #e1e6ef">
       <div class="home-grid">
         <div>
@@ -476,6 +511,10 @@ const Simulator = (() => {
           </div>
           <a href="#/courses" class="yt-link"><span class="yt-badge">▶ EDU</span><span>Learn GST Step-by-Step in <b>44 Free Course Modules</b> ↗</span></a>
         </div>
+      </div>
+      <div class="home-helpdesk">
+        <div><b>GST Helpdesk (Simulated Practice Support):</b> &nbsp; Toll Free Practice Ref: 1800-103-4786 &nbsp;|&nbsp; <a href="#/" data-view="grievance">Lodge Grievance</a> &nbsp;|&nbsp; <a href="#/" data-view="userservices">Search HSN / SAC</a></div>
+        <div><a href="#/sample-data" class="sim-btn light">Student Sample Practice Data →</a></div>
       </div>
     </div>`;
   }
@@ -1616,14 +1655,7 @@ const Simulator = (() => {
       ${headerHtml(loggedIn)}
       ${navHtml(loggedIn, activeSection)}
       <div style="flex:1">${contentHtml}</div>
-      <div class="sim-footer">
-        <b>Educational Simulation Only</b> — Not affiliated with the Government of India, CBIC, or GSTN.
-        &nbsp;|&nbsp; <a href="#/">GST Portal Home</a>
-        &nbsp;|&nbsp; <a href="#/sample-data">Sample Practice Data</a>
-        &nbsp;|&nbsp; <a href="#/courses">Courses</a>
-        &nbsp;|&nbsp; <a href="#/exam">Mock Exam</a>
-        &nbsp;|&nbsp; <a href="#/progress">My Progress</a>
-      </div>
+      ${footerHtml(false)}
     </div>`;
     bindChromeOnly();
   }
