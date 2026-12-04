@@ -388,16 +388,8 @@ const Simulator = (() => {
     </div></div>`:""}
     <div class="sim-hero">
       ${honeycombHeroSvg()}
-      <div class="hero-edu-overlay">
-        <h2>Practice GST Filing — Educational Simulation</h2>
-        <p>Free GST Portal simulator for students &amp; exam prep. No real data is sent to the Government.</p>
-        <div class="flex">
-          <button class="sim-btn" style="background:#f5b301;border-color:#f5b301;color:#0b2149" data-view="${DB.sim.loggedIn?"dashboard":"login"}">${DB.sim.loggedIn?"Go to Dashboard →":"Login to Practice →"}</button>
-          <a class="sim-btn light" href="#/courses" style="text-decoration:none">Courses &amp; Exam</a>
-        </div>
-      </div>
     </div>
-    <div class="sim-ticker">⚠ EDUCATIONAL SIMULATION ONLY — Please note this website is built for educational practice. Do not enter real passwords or official filing data. Official portal: gst.gov.in</div>
+    <div class="sim-ticker">⚠ EDUCATIONAL SIMULATION ONLY — This website is a GST practice simulator for educational purposes only. Not affiliated with Govt. of India / GSTN. <a href="#/" data-view="${DB.sim.loggedIn?"dashboard":"login"}" style="color:#0b2149;text-decoration:underline;margin-left:8px">${DB.sim.loggedIn?"Go to Dashboard →":"Login to Practice →"}</a></div>
     <div class="sim-page" style="background:#fff;border-left:1px solid #e1e6ef;border-right:1px solid #e1e6ef">
       <div class="home-grid">
         <div>
