@@ -28,25 +28,25 @@ img{max-width:100%}
 .top-edu-links a:hover{background:rgba(255,255,255,.14);text-decoration:none;color:#fff}
 .top-edu-links a.active{background:var(--teal);color:#fff}
 
-/* ---------- Portal Header, Nav & Banners (Images 1, 2, 8) ---------- */
+/* ---------- Portal Header, Nav & Banners (matches gst.gov.in / image-9) ---------- */
 .sim-shell{background:var(--bg);min-height:calc(100vh - 30px);display:flex;flex-direction:column}
-.sim-header{background:var(--navy);color:#fff}
-.sim-header-inner{max-width:1280px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:14px}
-.sim-emblem{width:46px;height:46px;flex:none;display:flex;align-items:center;justify-content:center}
-.sim-title{font-size:25px;font-weight:600;line-height:1.15;letter-spacing:.2px}
-.sim-title small{display:block;font-size:12px;font-weight:400;opacity:.88;margin-top:2px}
-.sim-user{margin-left:auto;text-align:right;font-size:13px;display:flex;align-items:center;gap:16px}
+.sim-header{background:#0b2149;color:#fff}
+.sim-header-inner{max-width:1200px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;gap:14px}
+.sim-emblem{width:50px;height:50px;flex:none;display:flex;align-items:center;justify-content:center}
+.sim-title{font-size:26px;font-weight:500;line-height:1.18;letter-spacing:.1px}
+.sim-title small{display:block;font-size:13.5px;font-weight:400;opacity:.92;margin-top:2px}
+.sim-user{margin-left:auto;text-align:right;font-size:13px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .sim-user .uname{font-weight:700;cursor:pointer;color:#fff}
 .sim-bell{position:relative;font-size:19px;cursor:default}
 .sim-bell i{position:absolute;top:-5px;right:-8px;background:#1abc9c;color:#fff;font-size:10px;font-style:normal;border-radius:50%;width:16px;height:16px;display:flex;align-items:center;justify-content:center;font-weight:700}
-.sim-login-btn,.sim-reg-btn{background:#fff;border:1px solid #fff;color:#0b2149;font-weight:700;font-size:12px;padding:6px 15px;border-radius:2px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;text-transform:uppercase;letter-spacing:.4px}
-.sim-login-btn:hover,.sim-reg-btn:hover{background:#dbeafe;text-decoration:none}
+.sim-login-btn,.sim-reg-btn,.sim-multireg-btn{background:#fff;border:1px solid #fff;color:#15366c;font-weight:700;font-size:12px;padding:8px 16px;border-radius:3px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;text-transform:uppercase;letter-spacing:.35px;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.sim-login-btn:hover,.sim-reg-btn:hover,.sim-multireg-btn:hover{background:#e8f0fe;text-decoration:none}
 
-.sim-nav{background:var(--nav-blue);box-shadow:0 2px 4px rgba(0,0,0,.15)}
-.sim-nav-inner{max-width:1280px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:stretch}
-.sim-nav a,.sim-nav .nav-drop>button{color:#fff;padding:11px 16px;font-size:13.5px;font-weight:600;background:none;border:none;display:flex;align-items:center;gap:4px;cursor:pointer;border-right:1px solid rgba(255,255,255,.12)}
-.sim-nav a:hover,.sim-nav .nav-drop>button:hover{background:#1c3d75;text-decoration:none}
-.sim-nav a.active{background:var(--teal);color:#fff}
+.sim-nav{background:#2b4d88;box-shadow:0 2px 4px rgba(0,0,0,.15);position:relative;z-index:30}
+.sim-nav-inner{max-width:1200px;margin:0 auto;padding:0 18px;display:flex;flex-wrap:wrap;align-items:stretch}
+.sim-nav a,.sim-nav .nav-drop>button{color:#fff;padding:12px 17px;font-size:13.5px;font-weight:500;background:none;border:none;display:flex;align-items:center;gap:5px;cursor:pointer;border-right:1px solid rgba(255,255,255,.12)}
+.sim-nav a:hover,.sim-nav .nav-drop>button:hover{background:#1e3a6e;text-decoration:none}
+.sim-nav a.active{background:#24c8b8;color:#0b2149;font-weight:700}
 .nav-drop{position:relative;display:flex}
 .nav-drop .drop-menu{display:none;position:absolute;top:100%;left:0;background:#fff;min-width:255px;max-height:75vh;overflow-y:auto;box-shadow:0 8px 24px rgba(0,0,0,.22);z-index:80;border:1px solid #d5dce6}
 .nav-drop:hover .drop-menu,.nav-drop:focus-within .drop-menu{display:block}
@@ -54,24 +54,24 @@ img{max-width:100%}
 .drop-menu a{color:#1a3a6b;padding:9px 16px;border-bottom:1px solid #eee;font-weight:500;border-right:none;display:block;font-size:13px}
 .drop-menu a:hover{background:#eef2f9;color:#0b2149}
 
-.sim-demo-banner{background:#c0392b;color:#fff;text-align:center;padding:7px 14px;font-weight:700;font-size:12.5px;letter-spacing:.2px}
+.sim-hero-wrap{position:relative;background:#70a8df}
+.sim-subnav{position:absolute;top:0;left:0;right:0;z-index:20;pointer-events:none}
+.sim-subnav-inner{max-width:1164px;margin:0 auto;background:#eff2f6;border:1px solid #d4dbe5;border-top:none;box-shadow:0 4px 10px rgba(0,0,0,.18);display:flex;gap:0;flex-wrap:wrap;pointer-events:auto;width:fit-content;margin-left:max(18px,calc((100% - 1164px)/2))}
+.sim-subnav a{padding:11px 22px;color:#1b3564;font-weight:500;font-size:13.5px;border-bottom:2px solid transparent}
+.sim-subnav a:hover,.sim-subnav a.sub-active{background:#fff;color:#0b2149;border-bottom-color:#244d91;text-decoration:none}
 
-.sim-subnav{background:#eff2f6;border-bottom:1px solid #d4dbe5;box-shadow:0 3px 6px rgba(0,0,0,.08);position:relative;z-index:10}
-.sim-subnav-inner{max-width:1280px;margin:0 auto;display:flex;gap:4px;flex-wrap:wrap}
-.sim-subnav a{padding:9px 22px;color:#1b3564;font-weight:600;font-size:13.5px}
-.sim-subnav a:hover{background:#dfe6f1;text-decoration:none}
+/* ---------- Hexagonal Honeycomb Hero Banner (image-9) ---------- */
+.sim-hero{background:linear-gradient(120deg,#4c86c6 0%,#8bbbe8 50%,#3b6ea5 100%);position:relative;overflow:hidden}
+.hero-honeycomb-svg{display:block;width:100%;height:300px}
+.sim-ticker{background:#fef4d2;border-top:1px solid #f0dfaa;border-bottom:1px solid #e6d59e;color:#3b2f0b;padding:8px 18px;font-size:13px;font-weight:500;display:flex;align-items:center;gap:10px}
+.sim-ticker-inner{max-width:1200px;width:100%;margin:0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sim-ticker-bell{color:#c0392b;font-size:14px;flex:none}
 
-/* ---------- Image 1: Hexagonal Honeycomb Hero Banner ---------- */
-.sim-hero{background:linear-gradient(120deg,#70a8df 0%,#a9cff2 50%,#5f95cc 100%);position:relative;overflow:hidden;border-bottom:1px solid #d4dbe5}
-.hero-honeycomb-svg{display:block;width:100%;height:260px}
-.hero-edu-overlay{position:absolute;left:18px;bottom:14px;background:rgba(11,33,73,.88);color:#fff;padding:10px 16px;border-radius:4px;border-left:4px solid var(--amber);max-width:460px;box-shadow:0 6px 18px rgba(0,0,0,.28)}
-.hero-edu-overlay h2{font-size:16px;margin-bottom:2px;color:#fff}
-.hero-edu-overlay p{font-size:12.5px;color:#dbeafe;margin-bottom:8px}
-.sim-ticker{background:#fff;border-bottom:1px solid #e0e6ef;color:#c0392b;padding:7px 14px;font-size:13px;font-weight:700;text-align:center}
-
-/* ---------- Image 1: News & Popular Help Topics ---------- */
-.home-grid{display:grid;grid-template-columns:1fr 1.3fr;gap:24px;align-items:start}
-.home-col-title{font-size:20px;color:#1b3564;font-weight:500;margin-bottom:10px}
+/* ---------- Image 1 / Image 9: News & Popular Help Topics ---------- */
+.home-grid{display:grid;grid-template-columns:1fr 1.15fr;gap:28px;align-items:start}
+.home-col-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.home-col-title{font-size:17px;color:#222;font-weight:700;margin-bottom:0}
+.home-view-all{font-size:13px;color:#1b5a9e;font-weight:500}
 .news-card{background:#f5f7fa;border:1px solid #e1e6ef;padding:14px 16px}
 .news-item{padding:9px 0;border-bottom:1px solid #e6ebf2}
 .news-item:last-child{border-bottom:none}
@@ -328,7 +328,9 @@ details.faq p{color:var(--muted);margin-top:8px;font-size:13.5px}
   .result-grid,.progress-summary{grid-template-columns:1fr 1fr}
   .palette{position:static}
   .sim-title{font-size:19px}
-  .hero-honeycomb-svg{height:200px}
+  .hero-honeycomb-svg{height:220px}
+  .sim-subnav{position:static}
+  .sim-subnav-inner{width:100%;margin-left:0}
 }
 @media(max-width:640px){
   .returns-grid,.returns-filter,.sim-footer-cols{grid-template-columns:1fr}

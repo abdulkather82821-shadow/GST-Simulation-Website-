@@ -257,7 +257,7 @@ const Simulator = (() => {
         <div class="sim-user">
           ${loggedIn
             ? `<span class="uname" id="sim-user-menu">👤 ${esc(t.legalName)} ▾</span><span class="sim-bell" id="sim-bell-btn" style="cursor:pointer" title="View Notices / Orders">🔔<i>${openNotices}</i></span>`
-            : `<button class="sim-reg-btn" data-view="registration">Register</button><button class="sim-login-btn" data-view="login">Login</button>`}
+            : `<button class="sim-reg-btn" data-view="registration">REGISTER</button><button class="sim-multireg-btn" data-view="multireg">MULTI-STATE REGISTRATION</button><button class="sim-login-btn" data-view="login">LOGIN</button>`}
         </div>
       </div>
     </div>`;
@@ -395,81 +395,82 @@ const Simulator = (() => {
 
   /* ---------------- Image 1: Hexagonal Honeycomb Hero SVG ---------------- */
   function honeycombHeroSvg(){
-    return `<svg class="hero-honeycomb-svg" viewBox="0 0 1280 260" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    return `<svg class="hero-honeycomb-svg" viewBox="0 0 1280 300" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stop-color="#3c73b8"/><stop offset="50%" stop-color="#7eb3e6"/><stop offset="100%" stop-color="#2c5a99"/>
         </linearGradient>
-        <clipPath id="hx1"><polygon points="150,15 245,70 245,190 150,245 55,190 55,70"/></clipPath>
-        <clipPath id="hx2"><polygon points="395,15 490,70 490,190 395,245 300,190 300,70"/></clipPath>
-        <clipPath id="hx3"><polygon points="640,15 735,70 735,190 640,245 545,190 545,70"/></clipPath>
-        <clipPath id="hx4"><polygon points="885,15 980,70 980,190 885,245 790,190 790,70"/></clipPath>
-        <clipPath id="hx5"><polygon points="1130,15 1225,70 1225,190 1130,245 1035,190 1035,70"/></clipPath>
+        <clipPath id="hx1"><polygon points="150,25 260,88 260,215 150,278 40,215 40,88"/></clipPath>
+        <clipPath id="hx2"><polygon points="395,25 505,88 505,215 395,278 285,215 285,88"/></clipPath>
+        <clipPath id="hx3"><polygon points="640,25 750,88 750,215 640,278 530,215 530,88"/></clipPath>
+        <clipPath id="hx4"><polygon points="885,25 995,88 995,215 885,278 775,215 775,88"/></clipPath>
+        <clipPath id="hx5"><polygon points="1130,25 1240,88 1240,215 1130,278 1020,215 1020,88"/></clipPath>
       </defs>
-      <rect width="1280" height="260" fill="url(#sky)"/>
-      <!-- decorative subtle background hexes -->
-      <polygon points="30,-30 110,15 110,105 30,150 -50,105 -50,15" fill="rgba(255,255,255,0.12)" stroke="#fff" stroke-width="5"/>
-      <polygon points="272,125 345,168 345,252 272,295 199,252 199,168" fill="rgba(255,255,255,0.14)" stroke="#fff" stroke-width="5"/>
-      <polygon points="517,-35 590,8 590,92 517,135 444,92 444,8" fill="rgba(255,255,255,0.12)" stroke="#fff" stroke-width="5"/>
-      <polygon points="762,125 835,168 835,252 762,295 689,252 689,168" fill="rgba(255,255,255,0.14)" stroke="#fff" stroke-width="5"/>
-      <polygon points="1008,-35 1080,8 1080,92 1008,135 935,92 935,8" fill="rgba(255,255,255,0.12)" stroke="#fff" stroke-width="5"/>
+      <rect width="1280" height="300" fill="url(#sky)"/>
+      <!-- interlocking translucent background honeycomb cells -->
+      <polygon points="27,-45 137,18 137,145 27,208 -83,145 -83,18" fill="rgba(255,255,255,0.12)" stroke="#fff" stroke-width="8"/>
+      <polygon points="272,145 382,208 382,335 272,398 162,335 162,208" fill="rgba(255,255,255,0.14)" stroke="#fff" stroke-width="8"/>
+      <polygon points="517,-45 627,18 627,145 517,208 407,145 407,18" fill="rgba(255,255,255,0.12)" stroke="#fff" stroke-width="8"/>
+      <polygon points="762,145 872,208 872,335 762,398 652,335 652,208" fill="rgba(255,255,255,0.14)" stroke="#fff" stroke-width="8"/>
+      <polygon points="1008,-45 1118,18 1118,145 1008,208 898,145 898,18" fill="rgba(255,255,255,0.12)" stroke="#fff" stroke-width="8"/>
+      <polygon points="1253,145 1363,208 1363,335 1253,398 1143,335 1143,208" fill="rgba(255,255,255,0.14)" stroke="#fff" stroke-width="8"/>
 
       <!-- Hex 1: Telecom & Connectivity -->
       <g clip-path="url(#hx1)">
-        <rect x="40" y="0" width="220" height="260" fill="#5da0df"/>
-        <path d="M150 45 L118 235 M150 45 L182 235 M126 115 L174 115 M122 155 L178 155 M118 195 L182 195" stroke="#c0392b" stroke-width="5"/>
-        <circle cx="150" cy="48" r="14" fill="#fff" stroke="#1e427e" stroke-width="3"/>
-        <circle cx="118" cy="95" r="18" fill="#ecf0f1" stroke="#34495e" stroke-width="3"/>
-        <circle cx="182" cy="110" r="15" fill="#ecf0f1" stroke="#34495e" stroke-width="3"/>
+        <rect x="30" y="15" width="240" height="275" fill="#4f93d4"/>
+        <path d="M150 55 L112 268 M150 55 L188 268 M124 130 L176 130 M118 175 L182 175 M112 220 L188 220" stroke="#c0392b" stroke-width="6"/>
+        <circle cx="150" cy="60" r="15" fill="#fff" stroke="#1e427e" stroke-width="3"/>
+        <circle cx="112" cy="112" r="22" fill="#ecf0f1" stroke="#34495e" stroke-width="3"/>
+        <circle cx="188" cy="126" r="17" fill="#ecf0f1" stroke="#34495e" stroke-width="3"/>
       </g>
-      <polygon points="150,15 245,70 245,190 150,245 55,190 55,70" fill="none" stroke="#ffffff" stroke-width="7"/>
+      <polygon points="150,25 260,88 260,215 150,278 40,215 40,88" fill="none" stroke="#ffffff" stroke-width="8"/>
 
       <!-- Hex 2: Logistics & Transport -->
       <g clip-path="url(#hx2)">
-        <rect x="290" y="0" width="220" height="260" fill="#89b8e6"/>
-        <rect x="290" y="185" width="220" height="75" fill="#546e7a"/>
-        <rect x="335" y="105" width="90" height="65" rx="4" fill="#f39c12"/>
-        <rect x="425" y="122" width="42" height="48" rx="4" fill="#e67e22"/>
-        <rect x="435" y="130" width="24" height="18" fill="#d6eaf8"/>
-        <circle cx="362" cy="174" r="13" fill="#2c3e50"/><circle cx="445" cy="174" r="13" fill="#2c3e50"/>
+        <rect x="280" y="15" width="230" height="275" fill="#d9c6a5"/>
+        <rect x="280" y="210" width="230" height="80" fill="#546e7a"/>
+        <rect x="330" y="120" width="100" height="72" rx="4" fill="#f39c12"/>
+        <rect x="430" y="138" width="46" height="54" rx="4" fill="#e67e22"/>
+        <rect x="440" y="146" width="26" height="20" fill="#d6eaf8"/>
+        <circle cx="358" cy="196" r="14" fill="#2c3e50"/><circle cx="448" cy="196" r="14" fill="#2c3e50"/>
       </g>
-      <polygon points="395,15 490,70 490,190 395,245 300,190 300,70" fill="none" stroke="#ffffff" stroke-width="7"/>
+      <polygon points="395,25 505,88 505,215 395,278 285,215 285,88" fill="none" stroke="#ffffff" stroke-width="8"/>
 
       <!-- Hex 3: Manufacturing Plant -->
       <g clip-path="url(#hx3)">
-        <rect x="540" y="0" width="200" height="260" fill="#dbe6f3"/>
-        <rect x="570" y="65" width="140" height="115" fill="#2c5a99"/>
-        <rect x="595" y="95" width="90" height="65" fill="#eaf2fb"/>
-        <rect x="615" y="112" width="50" height="48" rx="6" fill="#546e7a"/>
-        <rect x="540" y="180" width="200" height="80" fill="#34495e"/>
-        <circle cx="585" cy="155" r="10" fill="#f5b301"/><circle cx="695" cy="155" r="10" fill="#f5b301"/>
+        <rect x="525" y="15" width="230" height="275" fill="#dbe6f3"/>
+        <rect x="560" y="80" width="160" height="125" fill="#2c5a99"/>
+        <rect x="590" y="110" width="100" height="72" fill="#eaf2fb"/>
+        <rect x="612" y="128" width="56" height="54" rx="6" fill="#546e7a"/>
+        <rect x="525" y="205" width="230" height="85" fill="#34495e"/>
+        <circle cx="578" cy="175" r="11" fill="#f5b301"/><circle cx="702" cy="175" r="11" fill="#f5b301"/>
       </g>
-      <polygon points="640,15 735,70 735,190 640,245 545,190 545,70" fill="none" stroke="#ffffff" stroke-width="7"/>
+      <polygon points="640,25 750,88 750,215 640,278 530,215 530,88" fill="none" stroke="#ffffff" stroke-width="8"/>
 
       <!-- Hex 4: Industrial Mill & Trade -->
       <g clip-path="url(#hx4)">
-        <rect x="780" y="0" width="210" height="260" fill="#6b8096"/>
-        <rect x="815" y="95" width="140" height="90" fill="#b0bec5"/>
-        <ellipse cx="910" cy="135" rx="34" ry="44" fill="#ffffff" stroke="#546e7a" stroke-width="4"/>
-        <ellipse cx="910" cy="135" rx="12" ry="18" fill="#546e7a"/>
-        <rect x="815" y="75" width="140" height="20" fill="#37474f"/>
+        <rect x="770" y="15" width="230" height="275" fill="#6b8096"/>
+        <rect x="810" y="110" width="150" height="98" fill="#b0bec5"/>
+        <ellipse cx="912" cy="154" rx="36" ry="46" fill="#ffffff" stroke="#546e7a" stroke-width="4"/>
+        <ellipse cx="912" cy="154" rx="13" ry="19" fill="#546e7a"/>
+        <rect x="810" y="88" width="150" height="22" fill="#37474f"/>
       </g>
-      <polygon points="885,15 980,70 980,190 885,245 790,190 790,70" fill="none" stroke="#ffffff" stroke-width="7"/>
+      <polygon points="885,25 995,88 995,215 885,278 775,215 775,88" fill="none" stroke="#ffffff" stroke-width="8"/>
 
       <!-- Hex 5: Taxpayer Filing Online -->
       <g clip-path="url(#hx5)">
-        <rect x="1020" y="0" width="220" height="260" fill="#d6e4f2"/>
-        <rect x="1040" y="165" width="180" height="95" fill="#7f8c8d"/>
-        <rect x="1055" y="100" width="76" height="54" rx="4" fill="#1e427e"/>
-        <rect x="1062" y="106" width="62" height="40" fill="#81ecec"/>
-        <circle cx="1165" cy="108" r="20" fill="#5d4037"/>
-        <path d="M1138 175 C1138 140 1192 140 1192 175 Z" fill="#1abc9c"/>
+        <rect x="1015" y="15" width="235" height="275" fill="#d6e4f2"/>
+        <rect x="1030" y="185" width="205" height="105" fill="#7f8c8d"/>
+        <rect x="1050" y="112" width="84" height="60" rx="4" fill="#1e427e"/>
+        <rect x="1058" y="119" width="68" height="44" fill="#81ecec"/>
+        <circle cx="1172" cy="122" r="22" fill="#5d4037"/>
+        <path d="M1142 195 C1142 155 1202 155 1202 195 Z" fill="#1abc9c"/>
       </g>
-      <polygon points="1130,15 1225,70 1225,190 1130,245 1035,190 1035,70" fill="none" stroke="#ffffff" stroke-width="7"/>
+      <polygon points="1130,25 1240,88 1240,215 1130,278 1020,215 1020,88" fill="none" stroke="#ffffff" stroke-width="8"/>
     </svg>`;
   }
 
-  /* ---------------- PUBLIC HOME (Image 1) ---------------- */
+  /* ---------------- PUBLIC HOME (matches image-9 / gst.gov.in) ---------------- */
   function vHome(){
     const news = [
       ["Advisory to Taxpayers on Improved GSTR-3B Return Filing Process","22/02/2018"],
@@ -483,27 +484,38 @@ const Simulator = (() => {
       ["How can I use the Returns Offline tool?","downloads"],["How do I register with GST?","registration"]
     ];
     return `
-    ${!DB.sim.loggedIn?`<div class="sim-subnav"><div class="sim-subnav-inner">
-      <a href="#/" data-view="registration">Registration</a>
-      <a href="#/" data-view="payments">Payments</a>
-      <a href="#/" data-view="userservices">User Services</a>
-      <a href="#/" data-view="refunds">Refunds</a>
-    </div></div>`:""}
-    <div class="sim-hero">
-      ${honeycombHeroSvg()}
+    <div class="sim-hero-wrap">
+      ${!DB.sim.loggedIn?`<div class="sim-subnav"><div class="sim-subnav-inner">
+        <a href="#/" data-view="registration">Registration</a>
+        <a href="#/" data-view="payments">Payments</a>
+        <a href="#/" data-view="userservices">User Services</a>
+        <a href="#/" data-view="refunds">Refunds</a>
+        <a href="#/" data-view="ewaybill" class="sub-active">e-Way Bill System</a>
+        <a href="#/" data-view="trackapp">Track Application Status</a>
+      </div></div>`:""}
+      <div class="sim-hero">
+        ${honeycombHeroSvg()}
+      </div>
     </div>
-    <div class="sim-ticker">Advisory: GSTR-1 due on 11th &amp; GSTR-3B due on 20th of succeeding month · <span style="color:#0b2149">EDUCATIONAL SIMULATION ONLY</span> · <a href="#/" data-view="${DB.sim.loggedIn?"dashboard":"login"}" style="color:#0b2149;text-decoration:underline">${DB.sim.loggedIn?"Go to Dashboard →":"Login to Practice →"}</a></div>
+    <div class="sim-ticker"><div class="sim-ticker-inner">
+      <span class="sim-ticker-bell">🔔</span>
+      <span>Advisory: GSTR-1 due on 11th &amp; GSTR-3B due on 20th of succeeding month · <b>EDUCATIONAL SIMULATION ONLY</b> · <a href="#/" data-view="${DB.sim.loggedIn?"dashboard":"login"}" style="color:#0b2149;text-decoration:underline;font-weight:700">${DB.sim.loggedIn?"Go to Dashboard →":"Login to Practice →"}</a></span>
+    </div></div>
     <div class="sim-page" style="background:#fff;border-left:1px solid #e1e6ef;border-right:1px solid #e1e6ef">
       <div class="home-grid">
         <div>
-          <h3 class="home-col-title">News | Updates | Events</h3>
+          <div class="home-col-head">
+            <h3 class="home-col-title">News and Updates</h3>
+            <a href="#/" data-view="news" class="home-view-all">View all</a>
+          </div>
           <div class="news-card">
             ${news.map(n=>`<div class="news-item"><div class="news-date">${n[1]}</div><a href="#/" data-view="news">${n[0]}</a></div>`).join("")}
-            <div style="text-align:right;margin-top:8px"><a href="#/" data-view="news" style="font-size:12.5px;font-weight:700">View All ›</a></div>
           </div>
         </div>
         <div>
-          <h3 class="home-col-title">Popular help topics</h3>
+          <div class="home-col-head">
+            <h3 class="home-col-title">Popular help topics</h3>
+          </div>
           <div class="help-box">
             ${helpTopics.map(h=>`<a href="#/" data-view="${h[1]}"><span class="help-arrow">➜</span><span>${h[0]}</span></a>`).join("")}
           </div>
@@ -1640,7 +1652,7 @@ const Simulator = (() => {
   function render(){
     const app = document.getElementById("app");
     if(PROTECTED.includes(view) && !DB.sim.loggedIn) view = "login";
-    const views = { home:vHome, login:vLogin, dashboard:vDashboard, returns:vReturns, gstr1:vGstr1, gstr3b:vGstr3b, annual:vAnnual, ewaybill:vEwaybill, einvoice:vEinvoice, payments:vPayments, ledgers:vLedgers, rcm:vRcm, registration:vRegistration, filingstatus:vFilingStatus, help:vHelp, refunds:vRefunds, userservices:vUserServices, hsn:vUserServices, duedates:vUserServices, grievance:vUserServices, notices:vUserServices, searchtaxpayer:vSearchTaxpayer, gstlaw:vGstLaw, downloads:vDownloads, news:vNews, sampledata:vSampleData };
+    const views = { home:vHome, login:vLogin, dashboard:vDashboard, returns:vReturns, gstr1:vGstr1, gstr3b:vGstr3b, annual:vAnnual, ewaybill:vEwaybill, einvoice:vEinvoice, payments:vPayments, ledgers:vLedgers, rcm:vRcm, registration:vRegistration, multireg:vRegistration, trackapp:vRegistration, filingstatus:vFilingStatus, help:vHelp, refunds:vRefunds, userservices:vUserServices, hsn:vUserServices, duedates:vUserServices, grievance:vUserServices, notices:vUserServices, searchtaxpayer:vSearchTaxpayer, gstlaw:vGstLaw, downloads:vDownloads, news:vNews, sampledata:vSampleData };
     app.innerHTML = layout((views[view]||vHome)());
     bind();
   }
@@ -1667,6 +1679,8 @@ const Simulator = (() => {
       e.preventDefault();
       const v = a.dataset.view;
       if(["hsn","notices","grievance","duedates"].includes(v)) userSvcTab = v;
+      if(v === "trackapp") regTab = "trn";
+      if(v === "registration" || v === "multireg") regTab = "new";
       view = v;
       if(location.hash !== "#/" && location.hash !== "#/simulator"){ location.hash = "#/"; }
       else render();
@@ -1754,6 +1768,8 @@ const Simulator = (() => {
       e.preventDefault();
       const v = a.dataset.view;
       if(["hsn","notices","grievance","duedates"].includes(v)) userSvcTab = v;
+      if(v === "trackapp") regTab = "trn";
+      if(v === "registration" || v === "multireg") regTab = "new";
       view = v;
       if(v !== "sampledata" && location.hash === "#/sample-data") location.hash = "#/";
       else render();
