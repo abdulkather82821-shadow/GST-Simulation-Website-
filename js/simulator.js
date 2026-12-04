@@ -347,6 +347,7 @@ const Simulator = (() => {
         </div>
         <div>
           <h4>Website Policies</h4>
+          <a href="#" data-open-notice="1">Data Privacy &amp; Simulation Notice</a>
           <a href="#/" data-view="help">Educational Simulation Policy</a>
           <a href="#/" data-view="help">Local Browser Storage Privacy</a>
           ${includeReset?`<a href="#" id="sim-reset">Reset Simulator Data</a>`:`<a href="#/">Open GST Portal Home</a>`}
@@ -1696,6 +1697,10 @@ const Simulator = (() => {
     if(um) um.addEventListener("click", openAccountModal);
     const bell = document.getElementById("sim-bell-btn");
     if(bell) bell.addEventListener("click", () => { userSvcTab="notices"; view="userservices"; if(location.hash !== "#/") location.hash="#/"; else render(); });
+    document.querySelectorAll("[data-open-notice]").forEach(a => a.addEventListener("click", e => {
+      e.preventDefault();
+      if(typeof openPrivacyNotice === "function") openPrivacyNotice();
+    }));
   }
 
   function openAccountModal(){
@@ -1787,6 +1792,10 @@ const Simulator = (() => {
     if(um) um.addEventListener("click", openAccountModal);
     const bell = document.getElementById("sim-bell-btn");
     if(bell) bell.addEventListener("click", () => { userSvcTab="notices"; view="userservices"; if(location.hash === "#/sample-data") location.hash = "#/"; else render(); });
+    document.querySelectorAll("[data-open-notice]").forEach(a => a.addEventListener("click", e => {
+      e.preventDefault();
+      if(typeof openPrivacyNotice === "function") openPrivacyNotice();
+    }));
 
     // dashboard
     const dl = document.getElementById("ledger-download");

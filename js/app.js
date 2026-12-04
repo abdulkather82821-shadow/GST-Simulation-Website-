@@ -565,5 +565,84 @@ function bindProgress(){
   });
 }
 
+/* ---------------- permanent privacy & simulation notice popup ---------------- */
+let privacyPopupOpen = false;
+
+function hasAckPrivacyNotice(){
+  try{ return sessionStorage.getItem("gstsim_notice_ack") === "1"; }catch(e){ return false; }
+}
+function markAckPrivacyNotice(){
+  try{ sessionStorage.setItem("gstsim_notice_ack", "1"); }catch(e){}
+}
+
+function renderPrivacyNotice(){
+  const root = document.getElementById("privacy-notice-root");
+  if(!root) return;
+  root.innerHTML = `
+    ${privacyPopupOpen ? `
+    <div class="privacy-overlay" id="privacy-notice-overlay" role="dialog" aria-modal="true" aria-labelledby="privacy-notice-title">
+      <div class="privacy-modal">
+        <div class="privacy-head">
+          <div>
+            <span class="privacy-head-eyebrow">Permanent Website Notice</span>
+            <h2 id="privacy-notice-title">DATA PRIVACY &amp; EDUCATIONAL SIMULATION NOTICE</h2>
+          </div>
+          <button type="button" class="privacy-close" id="privacy-close-x" aria-label="Minimize notice">&times;</button>
+        </div>
+        <div class="privacy-body">
+          <p class="privacy-intro">This website is an independent GST educational simulation platform developed exclusively for students, teachers and academic institutions.</p>
+          <ol class="privacy-list">
+            <li>This platform is not connected to GSTN, CBIC or the Government of India.</li>
+            <li>No information entered into simulated GST forms is submitted to the official GST Portal.</li>
+            <li>No actual GST registration, return filing, tax payment or e-invoice generation takes place.</li>
+            <li>Students must use fictional GSTINs, PAN numbers, business details and sample financial data.</li>
+            <li>Practice records are used exclusively for educational purposes.</li>
+            <li>This platform does not request official GST Portal login credentials, passwords or OTPs.</li>
+          </ol>
+          <div class="privacy-important">
+            <strong>Important:</strong> This is a practice environment, not an official government service.
+          </div>
+          <div class="privacy-actions">
+            <button type="button" class="privacy-ack-btn" id="privacy-ack-btn">I Understand — Continue to Practice Portal</button>
+          </div>
+        </div>
+      </div>
+    </div>` : ""}
+    <button type="button" class="privacy-float-pill" id="privacy-float-pill" title="Permanent Website Notice: Click to view Data Privacy & Educational Simulation Notice">
+      <span class="privacy-float-dot" aria-hidden="true"></span>
+      <span>🛡️ Permanent Notice: Educational Simulation</span>
+    </button>
+  `;
+
+  const ackBtn = document.getElementById("privacy-ack-btn");
+  if(ackBtn) ackBtn.addEventListener("click", closePrivacyNotice);
+  const closeX = document.getElementById("privacy-close-x");
+  if(closeX) closeX.addEventListener("click", closePrivacyNotice);
+  const pill = document.getElementById("privacy-float-pill");
+  if(pill) pill.addEventListener("click", openPrivacyNotice);
+}
+
+function openPrivacyNotice(){
+  privacyPopupOpen = true;
+  renderPrivacyNotice();
+}
+
+function closePrivacyNotice(){
+  markAckPrivacyNotice();
+  privacyPopupOpen = false;
+  renderPrivacyNotice();
+}
+
+function initPrivacyNotice(){
+  const topBtn = document.getElementById("open-privacy-notice");
+  if(topBtn) topBtn.addEventListener("click", openPrivacyNotice);
+  document.addEventListener("keydown", e => {
+    if(e.key === "Escape" && privacyPopupOpen) closePrivacyNotice();
+  });
+  privacyPopupOpen = !hasAckPrivacyNotice();
+  renderPrivacyNotice();
+}
+
 /* ---------------- boot ---------------- */
 route();
+initPrivacyNotice();
