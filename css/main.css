@@ -39,10 +39,8 @@ img{max-width:100%}
 .sim-user .uname{font-weight:700;cursor:pointer;color:#fff}
 .sim-bell{position:relative;font-size:19px;cursor:default}
 .sim-bell i{position:absolute;top:-5px;right:-8px;background:#1abc9c;color:#fff;font-size:10px;font-style:normal;border-radius:50%;width:16px;height:16px;display:flex;align-items:center;justify-content:center;font-weight:700}
-.sim-login-btn{background:#fff;border:1px solid #fff;color:#0b2149;font-weight:700;font-size:12.5px;padding:6px 14px;border-radius:2px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;text-transform:uppercase;letter-spacing:.3px}
-.sim-login-btn:hover{background:#dbeafe;text-decoration:none}
-.sim-reg-btn{background:transparent;border:1px solid rgba(255,255,255,.75);color:#fff;font-weight:700;font-size:12.5px;padding:6px 14px;border-radius:2px;cursor:pointer;text-transform:uppercase;letter-spacing:.3px}
-.sim-reg-btn:hover{background:rgba(255,255,255,.14)}
+.sim-login-btn,.sim-reg-btn{background:#fff;border:1px solid #fff;color:#0b2149;font-weight:700;font-size:12px;padding:6px 15px;border-radius:2px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;text-transform:uppercase;letter-spacing:.4px}
+.sim-login-btn:hover,.sim-reg-btn:hover{background:#dbeafe;text-decoration:none}
 
 .sim-nav{background:var(--nav-blue);box-shadow:0 2px 4px rgba(0,0,0,.15)}
 .sim-nav-inner{max-width:1280px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:stretch}

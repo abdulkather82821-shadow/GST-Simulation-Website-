@@ -315,8 +315,9 @@ const Simulator = (() => {
         <a href="#/" data-view="duedates">Holiday List &amp; Due Dates</a>
         <a href="#/" data-view="grievance">Grievance Redressal</a>
         <a href="#/" data-view="login">User Services (Login)</a>
-        <div class="drop-group">Refunds</div>
+        <div class="drop-group">Refunds &amp; e-Way Bill</div>
         <a href="#/" data-view="refunds">Track Refund Application (RFD-01)</a>
+        <a href="#/" data-view="ewaybill">e-Way Bill System</a>
       </div></div>
       <a href="#/" data-view="gstlaw" class="${act==="gstlaw"||act==="courses"?"active":""}">GST Law</a>
       <div class="nav-drop"><button>Downloads ▾</button><div class="drop-menu">
@@ -328,12 +329,8 @@ const Simulator = (() => {
         <a href="#/" data-search="pan">Search by PAN</a>
         <a href="#/" data-search="comp">Search Composition Taxpayer</a>
       </div></div>
-      <div class="nav-drop"><button>Help ▾</button><div class="drop-menu">
-        <a href="#/" data-view="help">Help &amp; Taxpayer Facilities</a>
-        <a href="#/courses">Courses (44 Modules)</a>
-        <a href="#/exam">Mock Exam (120 Qs)</a>
-      </div></div>
-      <a href="#/" data-view="ewaybill" class="${act==="ewaybill"?"active":""}">e-Way Bill System</a>
+      <a href="#/" data-view="help" class="${act==="help"?"active":""}">Help and Taxpayer Facilities</a>
+      <a href="#/" data-view="einvoice" class="${act==="einvoice"?"active":""}">e-Invoice</a>
       <a href="#/" data-view="news" class="${act==="news"?"active":""}">News and Updates</a>
     </div></div>`;
   }
@@ -495,13 +492,14 @@ const Simulator = (() => {
     <div class="sim-hero">
       ${honeycombHeroSvg()}
     </div>
-    <div class="sim-ticker">IMPORTANT: GSTR-1 due 11th · GSTR-3B due 20th · <span style="color:#0b2149">EDUCATIONAL SIMULATION ONLY (Practice Portal)</span> — <a href="#/" data-view="${DB.sim.loggedIn?"dashboard":"login"}" style="color:#0b2149;text-decoration:underline">${DB.sim.loggedIn?"Go to Dashboard →":"Login to Practice →"}</a> &nbsp;|&nbsp; <a href="#/sample-data" style="color:#1b5a9e;text-decoration:underline">Load Sample Data</a></div>
+    <div class="sim-ticker">Advisory: GSTR-1 due on 11th &amp; GSTR-3B due on 20th of succeeding month · <span style="color:#0b2149">EDUCATIONAL SIMULATION ONLY</span> · <a href="#/" data-view="${DB.sim.loggedIn?"dashboard":"login"}" style="color:#0b2149;text-decoration:underline">${DB.sim.loggedIn?"Go to Dashboard →":"Login to Practice →"}</a></div>
     <div class="sim-page" style="background:#fff;border-left:1px solid #e1e6ef;border-right:1px solid #e1e6ef">
       <div class="home-grid">
         <div>
           <h3 class="home-col-title">News | Updates | Events</h3>
           <div class="news-card">
             ${news.map(n=>`<div class="news-item"><div class="news-date">${n[1]}</div><a href="#/" data-view="news">${n[0]}</a></div>`).join("")}
+            <div style="text-align:right;margin-top:8px"><a href="#/" data-view="news" style="font-size:12.5px;font-weight:700">View All ›</a></div>
           </div>
         </div>
         <div>
@@ -513,8 +511,8 @@ const Simulator = (() => {
         </div>
       </div>
       <div class="home-helpdesk">
-        <div><b>GST Helpdesk (Simulated Practice Support):</b> &nbsp; Toll Free Practice Ref: 1800-103-4786 &nbsp;|&nbsp; <a href="#/" data-view="grievance">Lodge Grievance</a> &nbsp;|&nbsp; <a href="#/" data-view="userservices">Search HSN / SAC</a></div>
-        <div><a href="#/sample-data" class="sim-btn light">Student Sample Practice Data →</a></div>
+        <div><b>Help Desk (Simulated):</b> &nbsp; Helpline: 1800-103-4786 &nbsp;|&nbsp; <a href="#/" data-view="grievance">Grievance Redressal Portal</a> &nbsp;|&nbsp; <a href="#/" data-view="duedates">Upcoming Due Dates</a></div>
+        <div><a href="#/" data-view="userservices" style="font-weight:600">Search HSN / SAC Code ›</a></div>
       </div>
     </div>`;
   }
