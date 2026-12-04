@@ -45,6 +45,8 @@ const DEFAULT_STATE = {
     registrations: [],           // {trn, arn, gstin, date, status, legalName}
     gstr1Filed: {},              // periodKey -> {arn, date}
     gstr3bFiled: {},             // periodKey -> {arn, date}
+    gstr3bOverride: {},          // periodKey -> manually confirmed Table 3.1 values
+    itcReversed: {},             // periodKey -> ITC reversed amount (Table 4)
     gstr9Filed: {},              // fyKey -> {arn, date}
     gstr4Filed: {},              // fyKey -> {arn, date}
     cmp08Filed: {},              // quarterKey -> {arn, date}
