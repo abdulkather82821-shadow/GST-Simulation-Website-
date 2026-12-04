@@ -48,9 +48,10 @@ img{max-width:100%}
 .sim-nav a:hover,.sim-nav .nav-drop>button:hover{background:#1c3d75;text-decoration:none}
 .sim-nav a.active{background:var(--teal);color:#fff}
 .nav-drop{position:relative;display:flex}
-.nav-drop .drop-menu{display:none;position:absolute;top:100%;left:0;background:#fff;min-width:230px;box-shadow:0 8px 24px rgba(0,0,0,.22);z-index:80;border:1px solid #d5dce6}
+.nav-drop .drop-menu{display:none;position:absolute;top:100%;left:0;background:#fff;min-width:255px;max-height:75vh;overflow-y:auto;box-shadow:0 8px 24px rgba(0,0,0,.22);z-index:80;border:1px solid #d5dce6}
 .nav-drop:hover .drop-menu,.nav-drop:focus-within .drop-menu{display:block}
-.drop-menu a{color:#1a3a6b;padding:10px 16px;border-bottom:1px solid #eee;font-weight:500;border-right:none;display:block}
+.drop-group{background:#eef2f8;color:#0b2149;padding:6px 14px;font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;border-bottom:1px solid #d5dce6}
+.drop-menu a{color:#1a3a6b;padding:9px 16px;border-bottom:1px solid #eee;font-weight:500;border-right:none;display:block;font-size:13px}
 .drop-menu a:hover{background:#eef2f9;color:#0b2149}
 
 .sim-demo-banner{background:#c0392b;color:#fff;text-align:center;padding:7px 14px;font-weight:700;font-size:12.5px;letter-spacing:.2px}

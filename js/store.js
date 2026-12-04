@@ -50,7 +50,12 @@ const DEFAULT_STATE = {
     gstr9Filed: {},              // fyKey -> {arn, date}
     gstr4Filed: {},              // fyKey -> {arn, date}
     cmp08Filed: {},              // quarterKey -> {arn, date}
-    rcmPurchases: []             // {id, date, supplier, value, rate, tax}
+    rcmPurchases: [],            // {id, date, supplier, value, rate, tax}
+    refunds: [],                 // {arn, reason, amount, period, date, status}
+    grievances: [],              // {ticketNo, category, subject, date, status}
+    notices: [],                 // {refNo, form, description, date, status, reply}
+    hsnSummary: [],              // {id, periodKey, hsn, desc, uqc, qty, value, rate, igst, cgst, sgst}
+    docsIssued: []               // {id, periodKey, nature, srFrom, srTo, total, cancelled}
   }
 };
 

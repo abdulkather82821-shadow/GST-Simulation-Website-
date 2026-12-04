@@ -16,19 +16,66 @@ const Simulator = (() => {
   let regStep = 1;                  // registration wizard step
   let regData = {};                 // registration wizard temp data
   let regTab = "new";               // new | trn
-  let challanTab = "create";        // create | saved | history
+  let challanTab = "create";        // create | saved | history | track
   let returnsInfoDismissed = false;
   let profileTab = "notices";       // notices | saved
+  let gstr1ShowCols = true;         // Display/Hide Source, IRN, IRN Date columns
+  let userSvcTab = "hsn";           // hsn | notices | grievance | duedates
+  let searchTab = "gstin";          // gstin | pan | comp
+  let refundTab = "apply";          // apply | track
+  let hsnQuery = "";
 
   const STATES = ["Andhra Pradesh","Assam","Bihar","Chhattisgarh","Delhi","Goa","Gujarat","Haryana","Himachal Pradesh","Jammu & Kashmir","Jharkhand","Karnataka","Kerala","Madhya Pradesh","Maharashtra","Odisha","Punjab","Rajasthan","Tamil Nadu","Telangana","Uttar Pradesh","Uttarakhand","West Bengal","Other State"];
   const DISTRICTS = {
-    "Tamil Nadu":["Chennai","Coimbatore","Madurai","Salem","Tiruchirappalli","Erode","Tirunelveli","Vellore"],
-    "Maharashtra":["Mumbai","Pune","Nagpur","Nashik","Thane","Aurangabad"],
-    "Karnataka":["Bengaluru Urban","Mysuru","Mangaluru","Hubballi-Dharwad","Belagavi"],
+    "Andhra Pradesh":["Visakhapatnam","Vijayawada","Guntur","Tirupati","Kurnool"],
+    "Bihar":["Patna","Gaya","Bhagalpur","Muzaffarpur"],
     "Delhi":["Central Delhi","East Delhi","New Delhi","North Delhi","South Delhi","West Delhi"],
+    "Gujarat":["Ahmedabad","Surat","Vadodara","Rajkot","Bhavnagar"],
+    "Haryana":["Gurugram","Faridabad","Panipat","Ambala","Karnal"],
+    "Karnataka":["Bengaluru Urban","Mysuru","Mangaluru","Hubballi-Dharwad","Belagavi"],
     "Kerala":["Ernakulam","Thiruvananthapuram","Kozhikode","Thrissur","Kollam"],
-    "Gujarat":["Ahmedabad","Surat","Vadodara","Rajkot","Bhavnagar"]
+    "Madhya Pradesh":["Indore","Bhopal","Jabalpur","Gwalior","Ujjain"],
+    "Maharashtra":["Mumbai","Pune","Nagpur","Nashik","Thane","Aurangabad"],
+    "Odisha":["Khordha (Bhubaneswar)","Cuttack","Rourkela","Sambalpur"],
+    "Punjab":["Ludhiana","Amritsar","Jalandhar","Patiala","Mohali"],
+    "Rajasthan":["Jaipur","Jodhpur","Udaipur","Kota","Ajmer"],
+    "Tamil Nadu":["Chennai","Coimbatore","Madurai","Salem","Tiruchirappalli","Erode","Tirunelveli","Vellore"],
+    "Telangana":["Hyderabad","Rangareddy","Warangal","Nizamabad"],
+    "Uttar Pradesh":["Lucknow","Kanpur","Noida (Gautam Buddha Nagar)","Ghaziabad","Varanasi","Agra"],
+    "West Bengal":["Kolkata","Howrah","North 24 Parganas","Siliguri","Durgapur"]
   };
+  const HSN_CATALOG = [
+    ["0401","Fresh milk & cream (unconcentrated, unsweetened)",0,"Goods"],
+    ["0701","Potatoes, fresh or chilled",0,"Goods"],
+    ["0901","Coffee, roasted or decaffeinated",5,"Goods"],
+    ["0902","Tea (including flavoured tea)",5,"Goods"],
+    ["1006","Rice (packaged/labelled 5%; unpackaged 0%)",5,"Goods"],
+    ["1905","Bread, pastry, cakes, biscuits",18,"Goods"],
+    ["2201","Mineral / aerated waters (unsweetened)",18,"Goods"],
+    ["2523","Portland cement, aluminous cement",28,"Goods"],
+    ["3004","Medicaments / pharmaceutical formulations",12,"Goods"],
+    ["3304","Beauty, make-up & skin care preparations",18,"Goods"],
+    ["3923","Plastic packing containers & boxes",18,"Goods"],
+    ["4819","Cartons, boxes & cases of paperboard",12,"Goods"],
+    ["6109","T-shirts, singlets & vests (knitted/crocheted)",5,"Goods"],
+    ["6403","Footwear with leather uppers (₹1,000+ at 12%/18%)",12,"Goods"],
+    ["7208","Flat-rolled iron or non-alloy steel products",18,"Goods"],
+    ["7318","Screws, bolts, nuts & rivets of iron/steel",18,"Goods"],
+    ["8471","Automatic data processing machines (Laptops/PCs)",18,"Goods"],
+    ["8517","Smartphones & telecommunication apparatus",18,"Goods"],
+    ["8703","Motor cars & passenger vehicles (plus Cess)",28,"Goods"],
+    ["9403","Other furniture and parts thereof",18,"Goods"],
+    ["9954","Construction services (works contract)",18,"Services"],
+    ["9963","Accommodation, food & beverage services (non-AC/AC)",5,"Services"],
+    ["9965","Goods Transport Agency (GTA) services",5,"Services"],
+    ["9971","Financial & banking services",18,"Services"],
+    ["9972","Real estate / commercial renting services",18,"Services"],
+    ["9982","Legal, accounting, auditing & tax consultancy",18,"Services"],
+    ["9983","IT software, consulting & professional services",18,"Services"],
+    ["9984","Telecommunication & internet services",18,"Services"],
+    ["9992","Education services (core curriculum 0%; coaching 18%)",18,"Services"],
+    ["9993","Human health & medical care services",0,"Services"]
+  ];
   const RATES = [0,5,12,18,28];
   const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
   const PROTECTED = ["dashboard","returns","gstr1","gstr3b","annual","ewaybill","einvoice","ledgers","rcm","filingstatus"];
@@ -196,9 +243,10 @@ const Simulator = (() => {
     </svg>`;
   }
 
-  /* ---------------- Header & Nav (Images 1, 2, 8) ---------------- */
+  /* ---------------- Header & Nav (Images 1, 2, 8 & gst.gov.in) ---------------- */
   function headerHtml(loggedIn){
     const t = DB.sim.taxpayer;
+    const openNotices = (DB.sim.notices||[]).filter(n=>n.status==="Open").length;
     return `<div class="sim-header">
       <div class="sim-header-inner">
         <a href="#/" class="sim-emblem" data-view="home" title="GST Educational Practice Portal">${emblemSvg()}</a>
@@ -208,7 +256,7 @@ const Simulator = (() => {
         </div>
         <div class="sim-user">
           ${loggedIn
-            ? `<span class="uname" id="sim-user-menu">👤 ${esc(t.legalName)} ▾</span><span class="sim-bell" title="Simulated notifications">🔔<i>0</i></span>`
+            ? `<span class="uname" id="sim-user-menu">👤 ${esc(t.legalName)} ▾</span><span class="sim-bell" id="sim-bell-btn" style="cursor:pointer" title="View Notices / Orders">🔔<i>${openNotices}</i></span>`
             : `<button class="sim-login-btn" data-view="login">➜ Login</button>`}
         </div>
       </div>
@@ -222,47 +270,71 @@ const Simulator = (() => {
         <a href="#/" data-view="home" class="${act==="home"?"active":""}">Home</a>
         <a href="#/" data-view="dashboard" class="${act==="dashboard"?"active":""}">Dashboard</a>
         <div class="nav-drop"><button>Services ▾</button><div class="drop-menu">
-          <a href="#/" data-view="returns">Returns / File Returns</a>
-          <a href="#/" data-view="payments">Payments / Create Challan</a>
-          <a href="#/" data-view="ewaybill">e-Way Bill</a>
-          <a href="#/" data-view="einvoice">e-Invoice</a>
-          <a href="#/" data-view="registration">Registration</a>
-          <a href="#/" data-view="ledgers">Ledgers</a>
+          <div class="drop-group">Registration</div>
+          <a href="#/" data-view="registration">New Registration / Amend / Cancel</a>
+          <div class="drop-group">Ledgers</div>
+          <a href="#/" data-view="ledgers">Electronic Cash / Credit / Liability Ledgers</a>
+          <div class="drop-group">Returns</div>
+          <a href="#/" data-view="returns">Returns Dashboard (File Returns)</a>
+          <a href="#/" data-view="annual">Annual Return (GSTR-9 / GSTR-4 / CMP-08)</a>
+          <a href="#/" data-view="filingstatus">Track Return Status</a>
+          <div class="drop-group">Payments</div>
+          <a href="#/" data-view="payments">Create Challan / Track Payment</a>
+          <div class="drop-group">User Services</div>
+          <a href="#/" data-view="userservices">Search HSN Code / Notices / Grievance</a>
+          <div class="drop-group">Refunds &amp; Compliance</div>
+          <a href="#/" data-view="refunds">Application for Refund (RFD-01)</a>
+          <a href="#/" data-view="ewaybill">e-Way Bill System</a>
+          <a href="#/" data-view="einvoice">e-Invoice (IRN)</a>
           <a href="#/" data-view="rcm">Reverse Charge (RCM)</a>
-          <a href="#/" data-view="annual">Annual Return (GSTR-9/4)</a>
         </div></div>
-        <a href="#/courses" class="${act==="courses"?"active":""}">GST Law & Courses</a>
+        <a href="#/" data-view="gstlaw" class="${act==="gstlaw"||act==="courses"?"active":""}">GST Law</a>
         <div class="nav-drop"><button>Downloads ▾</button><div class="drop-menu">
-          <a href="#/" data-view="filingstatus">Filing Status & Downloads</a>
+          <a href="#/" data-view="downloads">Offline Tools (GSTR-1 / 3B / 4 / ITC-04)</a>
+          <a href="#/" data-view="filingstatus">Filed Returns &amp; Acknowledgements</a>
         </div></div>
         <div class="nav-drop"><button>Search Taxpayer ▾</button><div class="drop-menu">
-          <a href="#" id="search-taxpayer-link">Search by GSTIN</a>
+          <a href="#/" data-search="gstin">Search by GSTIN / UIN</a>
+          <a href="#/" data-search="pan">Search by PAN</a>
+          <a href="#/" data-search="comp">Search Composition Taxpayer</a>
         </div></div>
         <a href="#/" data-view="help" class="${act==="help"?"active":""}">Help and Taxpayer Facilities</a>
         <a href="#/" data-view="einvoice" class="${act==="einvoice"?"active":""}">e-Invoice</a>
-        <a href="#/exam" class="${act==="exam"?"active":""}">Mock Exam</a>
+        <a href="#/" data-view="news" class="${act==="news"?"active":""}">News and Updates</a>
       </div></div>`;
     }
     return `<div class="sim-nav"><div class="sim-nav-inner">
       <a href="#/" data-view="home" class="${act==="home"?"active":""}">Home</a>
       <div class="nav-drop"><button>Services ▾</button><div class="drop-menu">
-        <a href="#/" data-view="registration">Registration</a>
-        <a href="#/" data-view="payments">Payments</a>
+        <div class="drop-group">Registration</div>
+        <a href="#/" data-view="registration">New Registration / Track Status (TRN)</a>
+        <div class="drop-group">Payments</div>
+        <a href="#/" data-view="payments">Create Challan / Track Payment Status</a>
+        <div class="drop-group">User Services</div>
+        <a href="#/" data-view="userservices">Search HSN / SAC Code</a>
+        <a href="#/" data-view="duedates">Holiday List &amp; Due Dates</a>
+        <a href="#/" data-view="grievance">Grievance Redressal</a>
         <a href="#/" data-view="login">User Services (Login)</a>
-        <a href="#/" data-view="returns">Returns & Refunds</a>
+        <div class="drop-group">Refunds</div>
+        <a href="#/" data-view="refunds">Track Refund Application (RFD-01)</a>
       </div></div>
-      <a href="#/courses" class="${act==="courses"?"active":""}">GST Law & Courses</a>
+      <a href="#/" data-view="gstlaw" class="${act==="gstlaw"||act==="courses"?"active":""}">GST Law</a>
       <div class="nav-drop"><button>Downloads ▾</button><div class="drop-menu">
-        <a href="#/" data-view="filingstatus">Offline Tools & Downloads</a>
+        <a href="#/" data-view="downloads">Offline Tools (Returns / ITC-04)</a>
+        <a href="#/" data-view="filingstatus">Filing Status &amp; Downloads</a>
       </div></div>
       <div class="nav-drop"><button>Search Taxpayer ▾</button><div class="drop-menu">
-        <a href="#" id="search-taxpayer-link">Search by GSTIN</a>
+        <a href="#/" data-search="gstin">Search by GSTIN / UIN</a>
+        <a href="#/" data-search="pan">Search by PAN</a>
+        <a href="#/" data-search="comp">Search Composition Taxpayer</a>
       </div></div>
       <div class="nav-drop"><button>Help ▾</button><div class="drop-menu">
-        <a href="#/" data-view="help">Help & FAQ</a>
+        <a href="#/" data-view="help">Help &amp; Taxpayer Facilities</a>
+        <a href="#/courses">Courses (44 Modules)</a>
+        <a href="#/exam">Mock Exam (120 Qs)</a>
       </div></div>
       <a href="#/" data-view="ewaybill" class="${act==="ewaybill"?"active":""}">e-Way Bill System</a>
-      <a href="#/exam" class="${act==="exam"?"active":""}">Mock Exam</a>
+      <a href="#/" data-view="news" class="${act==="news"?"active":""}">News and Updates</a>
     </div></div>`;
   }
 
@@ -376,15 +448,15 @@ const Simulator = (() => {
     ];
     const helpTopics = [
       ["How do I file GSTR-1, 2 and 3?","gstr1"],["How do I use a DSC?","help"],
-      ["How do I add invoices using offline tool?","gstr1"],["How to offset liability from ledgers?","ledgers"],
-      ["How can I use the Returns Offline tool?","returns"],["How do I register with GST?","registration"]
+      ["How do I add invoices using offline tool?","downloads"],["How to offset liability from ledgers?","ledgers"],
+      ["How can I use the Returns Offline tool?","downloads"],["How do I register with GST?","registration"]
     ];
     return `
     ${!DB.sim.loggedIn?`<div class="sim-subnav"><div class="sim-subnav-inner">
       <a href="#/" data-view="registration">Registration</a>
       <a href="#/" data-view="payments">Payments</a>
-      <a href="#/" data-view="login">User Services</a>
-      <a href="#/" data-view="returns">Refunds</a>
+      <a href="#/" data-view="userservices">User Services</a>
+      <a href="#/" data-view="refunds">Refunds</a>
     </div></div>`:""}
     <div class="sim-hero">
       ${honeycombHeroSvg()}
@@ -395,7 +467,7 @@ const Simulator = (() => {
         <div>
           <h3 class="home-col-title">News | Updates | Events</h3>
           <div class="news-card">
-            ${news.map(n=>`<div class="news-item"><div class="news-date">${n[1]}</div><a href="#/" data-view="help">${n[0]}</a></div>`).join("")}
+            ${news.map(n=>`<div class="news-item"><div class="news-date">${n[1]}</div><a href="#/" data-view="news">${n[0]}</a></div>`).join("")}
           </div>
         </div>
         <div>
@@ -466,19 +538,25 @@ const Simulator = (() => {
             <tbody><tr><td>${fy}-${String(fy+1).slice(2)}</td><td>${fyTurnover>0 ? "Rs. " + num(fyTurnover) : "Upto Rs. 5 Cr*."}</td></tr></tbody>
           </table>
           <p class="small mt">*For Turnover calculation methodology <a href="#/courses">Click here</a><br>
-          <i>In case of any discrepancy in the turnover displayed, please lodge your grievance (educational simulation).</i></p>
+          <i>In case of any discrepancy in the turnover displayed, please lodge your grievance at <a href="#/" data-view="grievance">Grievance Redressal (simulated)</a>.</i></p>
         </div>
         <div>
           <div style="padding:8px 0 14px;border-bottom:1px solid #d5dce6">
             <p style="font-size:14px"><b>${esc(t.legalName)}</b><br><span class="mono">${esc(t.gstin)}</span></p>
-            <p class="mt"><a href="#" id="view-profile" style="font-size:13px">View Profile ⓘ</a></p>
+            <p class="mt"><a href="#" id="view-profile" style="font-size:13px">View Profile ⓘ</a> &nbsp;|&nbsp; <span class="small">Return Type: <b>${esc(t.filingType)}</b></span></p>
           </div>
           <div class="sim-tabs2" style="margin:10px 0 0">
-            <button data-ptab="notices" class="${profileTab==="notices"?"active":""}" style="padding:9px 14px">Notices/Orders</button>
-            <button data-ptab="saved" class="${profileTab==="saved"?"active":""}" style="padding:9px 14px">Saved Forms</button>
+            <button data-ptab="notices" class="${profileTab==="notices"?"active":""}" style="padding:9px 14px">Notices/Orders (${(DB.sim.notices||[]).length})</button>
+            <button data-ptab="saved" class="${profileTab==="saved"?"active":""}" style="padding:9px 14px">Saved Forms (${DB.sim.challans.filter(c=>c.status==="Pending").length})</button>
           </div>
           <div style="padding:14px 4px">
-            ${profileTab==="notices" ? `<p class="small">No record found</p>` : `<p class="small">No record found</p>`}
+            ${profileTab==="notices"
+              ? ((DB.sim.notices||[]).length
+                  ? (DB.sim.notices||[]).slice(0,3).map(n=>`<div class="small mb"><a href="#/" data-view="notices"><b>${esc(n.form)}</b> (${esc(n.refNo)})</a> — <span class="tag ${n.status==="Open"?"tag-amber":"tag-green"}">${esc(n.status)}</span></div>`).join("")
+                  : `<p class="small">No record found · <a href="#/" data-view="notices">View / Practice Notices</a></p>`)
+              : (DB.sim.challans.filter(c=>c.status==="Pending").length
+                  ? DB.sim.challans.filter(c=>c.status==="Pending").slice(0,3).map(c=>`<div class="small mb"><a href="#/" data-view="payments">Saved Challan ${esc(c.cpin)}</a> — ${inr(c.amount)}</div>`).join("")
+                  : `<p class="small">No record found</p>`)}
           </div>
         </div>
       </div>
@@ -516,7 +594,7 @@ const Simulator = (() => {
             <div><button class="sim-btn" type="submit" id="returns-search">SEARCH</button></div>
           </div>
         </form>
-        ${!returnsInfoDismissed?`<div class="sim-info"><span>ⓘ You have selected to file the return on monthly frequency, GSTR-1 and GSTR-3B shall be required to be filed for each month of the quarter.</span><a href="#" id="returns-info-close" style="font-weight:800">✕</a></div>`:""}
+        ${!returnsInfoDismissed?`<div class="sim-info"><span>ⓘ You have selected to file the return on <b>${esc(DB.sim.taxpayer.filingType)}</b> frequency. <a href="#" id="qrmp-toggle" style="font-weight:700;text-decoration:underline;margin-left:6px">Opt-in / Change Return Frequency (Monthly / QRMP / Composition)</a></span><a href="#" id="returns-info-close" style="font-weight:800">✕</a></div>`:`<div class="mb"><a href="#" id="qrmp-toggle" class="small" style="font-weight:700">⚙ Return Frequency Preference: ${esc(DB.sim.taxpayer.filingType)} (Change)</a></div>`}
         <div class="returns-grid">
           ${retCard("Details of outward supplies of goods or services","GSTR1","",`
             <div class="ret-status">Status- ${g1?`<span class="filed">Filed</span><br><span class="small">on ${g1.date} · ARN ${g1.arn}</span>`:`<span class="due">Yet to File</span>`}</div>
@@ -558,15 +636,16 @@ const Simulator = (() => {
     showModal(`<div class="modal-head">${title} — ${periodLabel(p)}</div><div class="modal-body">${body}<div class="close-row"><button class="sim-btn" id="modal-close">Close</button></div></div>`);
   }
 
-  /* ---------------- GSTR-1 (Image 5) ---------------- */
+  /* ---------------- GSTR-1 (Image 5 + Table 12 HSN + Table 13 Docs) ---------------- */
   function vGstr1(){
     const p = DB.sim.period, k = periodKey(p);
     const filed = DB.sim.gstr1Filed[k];
     const invs = periodInvoices(p);
-    const tabs = [["B2B","B2B Invoices"],["B2C-L","B2C (Large) Invoices"],["B2C-S","B2C (Others) Invoices"],["EXP","Export Invoices"],["CDN","CDN (Registered)"],["CDNR","CDNUR"]];
+    const tabs = [["B2B","B2B Invoices"],["B2C-L","B2C (Large) Invoices"],["B2C-S","B2C (Others) Invoices"],["EXP","Export Invoices"],["CDN","CDN (Registered)"],["CDNR","CDNUR"],["HSN","12. HSN Summary"],["DOCS","13. Docs Issued"]];
     const tabName = tabs.find(t=>t[0]===gstr1Tab)[1];
     const tabInvs = invs.filter(i=>i.type===gstr1Tab);
     const isCDN = gstr1Tab==="CDN" || gstr1Tab==="CDNR";
+    const isSpecial = gstr1Tab==="HSN" || gstr1Tab==="DOCS";
     const editInv = editingInvId ? invs.find(i=>i.id===editingInvId) : null;
 
     const rows = tabInvs.map(i => {
@@ -580,14 +659,48 @@ const Simulator = (() => {
         <td class="num">${num(i.cgst)}</td>
         <td class="num">${num(i.sgst)}</td>
         <td class="num">0.00</td>
-        <td>${irnInfo?"E-Invoice":"—"}</td>
+        ${gstr1ShowCols?`<td>${irnInfo?"E-Invoice":"—"}</td>
         <td class="mono" style="word-break:break-all">${irnInfo?irnInfo.irn.slice(0,8)+"…":""}</td>
-        <td>${irnInfo?irnInfo.date:""}</td>
+        <td>${irnInfo?irnInfo.date:""}</td>`:""}
         <td>${filed?`<span class="tag tag-green">Locked</span>`:`<button class="icon-btn" data-edit-inv="${i.id}" title="Edit">✎</button> <button class="icon-btn del" data-del-inv="${i.id}" title="Delete">🗑</button>`}</td>
       </tr>`;
     }).join("");
 
-    const form = (showInvForm || editInv) && !filed ? `
+    // Table 12 HSN auto-grouped from invoices + manual entries
+    const hsnMap = {};
+    invs.forEach(i => {
+      const code = i.hsn || "9999";
+      if(!hsnMap[code]) hsnMap[code] = { hsn:code, rate:i.rate, val:0, igst:0, cgst:0, sgst:0 };
+      hsnMap[code].val += i.value; hsnMap[code].igst += i.igst; hsnMap[code].cgst += i.cgst; hsnMap[code].sgst += i.sgst;
+    });
+    const hsnAutoRows = Object.values(hsnMap);
+    const docsList = (DB.sim.docsIssued||[]).filter(d=>d.periodKey===k);
+
+    const specialBody = gstr1Tab==="HSN" ? `
+      <h4 style="color:#2c3e50;font-size:15px;margin-bottom:10px">Table 12 — HSN-wise Summary of Outward Supplies (${hsnAutoRows.length})</h4>
+      ${hsnAutoRows.length?`<div style="overflow-x:auto"><table class="sim-table">
+        <thead><tr><th>HSN / SAC</th><th class="num">Rate (%)</th><th class="num">Total Taxable Value (₹)</th><th class="num">Integrated Tax (₹)</th><th class="num">Central Tax (₹)</th><th class="num">State/UT Tax (₹)</th></tr></thead>
+        <tbody>${hsnAutoRows.map(h=>`<tr><td class="mono">${esc(h.hsn)}</td><td class="num">${h.rate}%</td><td class="num">${num(h.val)}</td><td class="num">${num(h.igst)}</td><td class="num">${num(h.cgst)}</td><td class="num">${num(h.sgst)}</td></tr>`).join("")}</tbody>
+      </table></div>`:`<p class="small">Add invoices in B2B / B2C / Exports with an HSN code — Table 12 auto-summarizes them here.</p>`}
+      <div class="flex mt" style="justify-content:flex-end"><button class="sim-btn light" data-go="returns">BACK</button></div>
+    ` : `
+      <h4 style="color:#2c3e50;font-size:15px;margin-bottom:10px">Table 13 — Documents Issued during the tax period (${docsList.length})</h4>
+      ${!filed?`<form id="docs-form" class="sim-form mb">
+        <div class="sim-field"><label>Nature of Document <span class="req">*</span></label>
+          <select name="nature"><option>Invoices for outward supply</option><option>Credit Note</option><option>Debit Note</option><option>Delivery Challan</option></select></div>
+        <div class="sim-field"><label>Sr. No. From <span class="req">*</span></label><input name="srFrom" required placeholder="e.g. INV-001"></div>
+        <div class="sim-field"><label>Sr. No. To <span class="req">*</span></label><input name="srTo" required placeholder="e.g. INV-025"></div>
+        <div class="sim-field"><label>Total Issued / Cancelled</label><div style="display:flex;gap:8px"><input name="total" type="number" min="1" required placeholder="Total"><input name="cancelled" type="number" min="0" value="0" placeholder="Cancelled"></div></div>
+        <div class="full"><button class="sim-btn" type="submit">Add Document Record</button></div>
+      </form>`:""}
+      ${docsList.length?`<table class="sim-table">
+        <thead><tr><th>Nature of Document</th><th>Sr. From</th><th>Sr. To</th><th class="num">Total Number</th><th class="num">Cancelled</th><th class="num">Net Issued</th></tr></thead>
+        <tbody>${docsList.map(d=>`<tr><td>${esc(d.nature)}</td><td class="mono">${esc(d.srFrom)}</td><td class="mono">${esc(d.srTo)}</td><td class="num">${d.total}</td><td class="num">${d.cancelled}</td><td class="num"><b>${Math.max(0,d.total-d.cancelled)}</b></td></tr>`).join("")}</tbody>
+      </table>`:`<p class="small">No document series added yet for ${periodLabel(p)}.</p>`}
+      <div class="flex mt" style="justify-content:flex-end"><button class="sim-btn light" data-go="returns">BACK</button></div>
+    `;
+
+    const form = (showInvForm || editInv) && !filed && !isSpecial ? `
       <div class="sim-card"><div class="sim-card-head">${editInv?"Edit":"Add"} ${isCDN?"Credit / Debit Note":"Invoice"} — ${tabName}</div><div class="sim-card-body">
         <form id="inv-form" class="sim-form">
           <div class="sim-field"><label>${isCDN?"Note No.":"Invoice No."} <span class="req">*</span></label><input name="invNo" required value="${editInv?esc(editInv.invNo):""}" placeholder="e.g. INV-001"></div>
@@ -621,22 +734,22 @@ const Simulator = (() => {
               <button class="refresh-btn" id="g1-refresh" title="Refresh">↻</button>
             </div>
           </div>
-          <div class="teal-subtabs">
+          ${!isSpecial?`<div class="teal-subtabs">
             ${[["taxpayer","Uploaded by Taxpayer"],["receiver","Uploaded by Receiver"],["modified","Modified by Receiver"],["rejected","Rejected by Receiver"]].map(t=>`<button data-subtab="${t[0]}" class="${gstr1SubTab===t[0]?"active":""}">${t[1]}</button>`).join("")}
-          </div>
+          </div>`:""}
         </div>
         <div class="sim-card-body">
-          ${gstr1SubTab !== "taxpayer" ? `<p class="small">No records found</p>` : `
-          <div class="flex-between mb"><h4 style="color:#2c3e50;font-size:15px">Processed Invoices (${tabInvs.length})</h4><span class="small">Display/Hide Columns: <span style="border:1px solid #ccc;padding:3px 10px;background:#fff">+2 ▾</span></span></div>
+          ${isSpecial ? specialBody : (gstr1SubTab !== "taxpayer" ? `<p class="small">No records found</p>` : `
+          <div class="flex-between mb"><h4 style="color:#2c3e50;font-size:15px">Processed Invoices (${tabInvs.length})</h4><span class="small">Display/Hide Columns: <button type="button" id="g1-toggle-cols" style="border:1px solid #ccc;padding:3px 10px;background:#fff;cursor:pointer">${gstr1ShowCols?"Hide IRN (3)":"Show +3 ▾"}</button></span></div>
           ${tabInvs.length?`<div style="overflow-x:auto"><table class="sim-table">
-            <thead><tr><th>Invoice No.</th><th>Invoice Date</th><th class="num">Total Invoice Value (₹)</th><th class="num">Total Taxable Value (₹)</th><th class="num">Integrated Tax (₹)</th><th class="num">Central tax (₹)</th><th class="num">State/UT Tax (₹)</th><th class="num">Cess (₹)</th><th>Source</th><th>IRN</th><th>IRN Date</th><th>Actions</th></tr></thead>
+            <thead><tr><th>Invoice No.</th><th>Invoice Date</th><th class="num">Total Invoice Value (₹)</th><th class="num">Total Taxable Value (₹)</th><th class="num">Integrated Tax (₹)</th><th class="num">Central tax (₹)</th><th class="num">State/UT Tax (₹)</th><th class="num">Cess (₹)</th>${gstr1ShowCols?`<th>Source</th><th>IRN</th><th>IRN Date</th>`:""}<th>Actions</th></tr></thead>
             <tbody>${rows}</tbody></table></div>`:`<p class="small">No invoices in this table yet. Click ADD DETAILS to add one.</p>`}
           <div class="flex mt" style="justify-content:flex-end">
             <button class="sim-btn light" data-go="returns">BACK</button>
             ${!filed?`<button class="sim-btn" id="inv-add-toggle">${editInv?"CLOSE FORM":"ADD DETAILS"}</button>`:""}
           </div>
           ${!filed && invs.length?`<div class="flex mt"><button class="sim-btn green" id="gstr1-submit">Submit → Verify → File GSTR-1</button><span class="small">Filing is authenticated with OTP (simulated).</span></div>`:""}
-          `}
+          `)}
         </div>
       </div>
       ${form}
@@ -791,7 +904,7 @@ const Simulator = (() => {
               <td>${esc(b.from)} → ${esc(b.to)}</td><td class="mono">${esc(b.vehicle)}</td>
               <td>${b.validity}</td>
               <td><span class="tag ${b.status==="Active"?"tag-green":"tag-red"}">${b.status}</span></td>
-              <td>${b.status==="Active"?`<button class="sim-btn light" data-ewb-ext="${b.no}">Extend</button> <button class="sim-btn danger" data-ewb-cancel="${b.no}">Cancel</button>`:"—"}</td>
+              <td>${b.status==="Active"?`<button class="sim-btn light" data-ewb-veh="${b.no}">Update Vehicle</button> <button class="sim-btn light" data-ewb-ext="${b.no}">Extend</button> <button class="sim-btn danger" data-ewb-cancel="${b.no}">Cancel</button>`:"—"}</td>
             </tr>`).join("")}</tbody></table></div>`:`<p class="small">No e-way bills generated yet.</p>`}
         </div>
       </div>
@@ -851,6 +964,7 @@ const Simulator = (() => {
         <button data-ctab="create" class="${challanTab==="create"?"active":""}">Create Challan</button>
         <button data-ctab="saved" class="${challanTab==="saved"?"active":""}">Saved Challan</button>
         <button data-ctab="history" class="${challanTab==="history"?"active":""}">Challan History</button>
+        <button data-ctab="track" class="${challanTab==="track"?"active":""}">Track Payment Status</button>
       </div>
       ${challanTab==="create"?`
       <div class="sim-panel">
@@ -890,6 +1004,14 @@ const Simulator = (() => {
           <thead><tr><th>CPIN</th><th>Amount</th><th>Head</th><th>Mode</th><th>Date</th><th>Status</th></tr></thead>
           <tbody>${history.map(c=>`<tr><td class="mono">${c.cpin}</td><td class="num">${num(c.amount)}</td><td>${esc(c.head)}</td><td>${esc(c.mode)}</td><td>${c.date}</td><td><span class="tag tag-green">Paid</span></td></tr>`).join("")}</tbody></table>`
           :`<p class="small">No challans paid yet.</p>`}
+      </div></div>`:""}
+      ${challanTab==="track"?`
+      <div class="sim-card"><div class="sim-teal-head"><div class="sim-teal-top"><h3>Track Payment Status (by CPIN)</h3></div></div><div class="sim-card-body">
+        <form id="track-cpin-form" class="sim-form">
+          <div class="sim-field"><label>CPIN <span class="req">*</span></label><input name="cpin" required placeholder="e.g. CPIN1234567890"></div>
+          <div style="align-self:end"><button class="sim-btn" type="submit">Track Status</button></div>
+        </form>
+        <div id="track-cpin-result" class="mt"></div>
       </div></div>`:""}
     </div>`;
   }
@@ -1066,8 +1188,28 @@ const Simulator = (() => {
         <div class="reg-radios">
           <label><input type="radio" name="regmode" data-regtab="new" ${regTab==="new"?"checked":""}> New Registration</label>
           <label><input type="radio" name="regmode" data-regtab="trn" ${regTab==="trn"?"checked":""}> Temporary Reference Number (TRN)</label>
+          <label><input type="radio" name="regmode" data-regtab="amend" ${regTab==="amend"?"checked":""}> Amendment of Registration</label>
+          <label><input type="radio" name="regmode" data-regtab="cancel" ${regTab==="cancel"?"checked":""}> Cancel Registration</label>
         </div>
-        ${body}
+        ${regTab==="amend" ? `
+          <form id="amend-form" style="display:flex;flex-direction:column;gap:14px">
+            <div class="sim-info"><span>Practice Core &amp; Non-Core field amendment for GSTIN <b class="mono">${esc(DB.sim.taxpayer.gstin)}</b>.</span></div>
+            <div class="sim-field"><label>Trade Name <span class="req">*</span></label><input name="tradeName" required value="${esc(DB.sim.taxpayer.tradeName)}"></div>
+            <div class="sim-field"><label>Principal Place of Business Address <span class="req">*</span></label><input name="address" required value="${esc(DB.sim.taxpayer.address)}"></div>
+            <div class="sim-field"><label>Mobile Number <span class="req">*</span></label><input name="mobile" required maxlength="10" value="${esc(DB.sim.taxpayer.mobile)}"></div>
+            <div class="sim-field"><label>Email Address <span class="req">*</span></label><input name="email" type="email" required value="${esc(DB.sim.taxpayer.email)}"></div>
+            <div><button class="sim-btn green" type="submit">Verify &amp; Submit Amendment (OTP)</button></div>
+          </form>
+        ` : regTab==="cancel" ? `
+          <form id="cancel-reg-form" style="display:flex;flex-direction:column;gap:14px">
+            <div class="sim-warn">Simulated Application for Cancellation of Registration (REG-16) for <b class="mono">${esc(DB.sim.taxpayer.gstin)}</b>.</div>
+            <div class="sim-field"><label>Reason for Cancellation <span class="req">*</span></label>
+              <select name="reason"><option>Discontinuance of business / Closure of business</option><option>Turnover fell below threshold limit</option><option>Transfer / Merger / Amalgamation</option><option>Change in constitution leading to PAN change</option></select></div>
+            <div class="sim-field"><label>Effective Date <span class="req">*</span></label><input name="effDate" type="date" required value="2026-12-01"></div>
+            <div><button class="sim-btn danger" type="submit">Submit Cancellation Application (OTP)</button></div>
+          </form>
+          <div id="cancel-reg-result" class="mt"></div>
+        ` : body}
       </div>
       ${regs.length && regStep !== 4 ? `
       <div class="sim-card mt" style="max-width:680px;margin:16px auto 0"><div class="sim-teal-head"><div class="sim-teal-top"><h3>Applications (${regs.length})</h3></div></div><div class="sim-card-body">
@@ -1140,11 +1282,230 @@ const Simulator = (() => {
     </div>`;
   }
 
+  /* ---------------- REFUNDS (RFD-01) ---------------- */
+  function vRefunds(){
+    const list = DB.sim.refunds || [];
+    const cash = DB.sim.ledger.cash;
+    return `
+    <div class="sim-page">
+      ${crumb([["Dashboard","dashboard"],["Services","returns"],["Refunds (RFD-01)","refunds"]])}
+      <div class="sim-tabs2">
+        <button data-reftab="apply" class="${refundTab==="apply"?"active":""}">Application for Refund (RFD-01)</button>
+        <button data-reftab="track" class="${refundTab==="track"?"active":""}">Track Refund Status</button>
+      </div>
+      ${refundTab==="apply"?`
+      <div class="sim-card">
+        <div class="sim-teal-head"><div class="sim-teal-top"><h3>FORM GST RFD-01 — Application for Refund</h3></div></div>
+        <div class="sim-card-body">
+          <div class="sim-info"><span>Electronic Cash Ledger balance available: <b>${inr(cash)}</b>. Refund of excess cash balance deducts from your simulated cash ledger.</span></div>
+          <form id="refund-form" class="sim-form">
+            <div class="sim-field full"><label>Refund Ground / Reason <span class="req">*</span></label>
+              <select name="reason">
+                <option>Refund of Excess Balance in Electronic Cash Ledger</option>
+                <option>Export of Goods/Services without payment of tax (LUT/Bond)</option>
+                <option>Export of Goods/Services with payment of IGST</option>
+                <option>Refund of unutilized ITC due to Inverted Duty Structure</option>
+                <option>Excess payment of tax</option>
+              </select></div>
+            <div class="sim-field"><label>Tax Period</label><input name="period" value="${esc(periodLabel(DB.sim.period))}" required></div>
+            <div class="sim-field"><label>Refund Amount Claimed (₹) <span class="req">*</span></label><input name="amount" type="number" min="1" step="0.01" required placeholder="e.g. 5000"></div>
+            <div class="full"><button class="sim-btn green" type="submit">Proceed to File RFD-01 (OTP)</button></div>
+          </form>
+        </div>
+      </div>`:`
+      <div class="sim-card">
+        <div class="sim-teal-head"><div class="sim-teal-top"><h3>Refund Applications (${list.length})</h3></div></div>
+        <div class="sim-card-body">
+          ${list.length?`<div style="overflow-x:auto"><table class="sim-table">
+            <thead><tr><th>ARN</th><th>Reason</th><th>Period</th><th class="num">Amount (₹)</th><th>Date</th><th>Status</th></tr></thead>
+            <tbody>${list.map(r=>`<tr><td class="mono">${r.arn}</td><td>${esc(r.reason)}</td><td>${esc(r.period)}</td><td class="num">${num(r.amount)}</td><td>${r.date}</td><td><span class="tag tag-green">${esc(r.status)}</span></td></tr>`).join("")}</tbody>
+          </table></div>`:`<p class="small">No refund applications submitted yet.</p>`}
+        </div>
+      </div>`}
+    </div>`;
+  }
+
+  /* ---------------- USER SERVICES (HSN, Notices, Grievance, Due Dates) ---------------- */
+  function vUserServices(){
+    const q = hsnQuery.trim().toLowerCase();
+    const filteredHsn = HSN_CATALOG.filter(h => !q || h[0].includes(q) || h[1].toLowerCase().includes(q) || String(h[2])===q);
+    const notices = DB.sim.notices || [];
+    const grievances = DB.sim.grievances || [];
+    return `
+    <div class="sim-page">
+      ${crumb([["Home","home"],["User Services","userservices"]])}
+      <div class="sim-tabs2">
+        <button data-ustab="hsn" class="${userSvcTab==="hsn"?"active":""}">Search HSN / SAC Code</button>
+        <button data-ustab="notices" class="${userSvcTab==="notices"?"active":""}">Notices &amp; Orders (${notices.length})</button>
+        <button data-ustab="grievance" class="${userSvcTab==="grievance"?"active":""}">Grievance Redressal (${grievances.length})</button>
+        <button data-ustab="duedates" class="${userSvcTab==="duedates"?"active":""}">Due Dates &amp; Holidays</button>
+      </div>
+      ${userSvcTab==="hsn"?`
+      <div class="sim-card">
+        <div class="sim-teal-head"><div class="sim-teal-top"><h3>Search HSN / SAC Code &amp; GST Rate</h3></div></div>
+        <div class="sim-card-body">
+          <div class="sim-field mb" style="max-width:460px"><label>Search by HSN/SAC code, description, or rate (e.g. 0901, software, 18)</label>
+            <input id="hsn-search-in" value="${esc(hsnQuery)}" placeholder="Type code or keyword..."></div>
+          <div style="overflow-x:auto"><table class="sim-table">
+            <thead><tr><th>HSN / SAC</th><th>Description</th><th>Type</th><th class="num">GST Rate (%)</th></tr></thead>
+            <tbody id="hsn-tbody">${filteredHsn.map(h=>`<tr><td class="mono"><b>${h[0]}</b></td><td>${esc(h[1])}</td><td>${h[3]}</td><td class="num"><b>${h[2]}%</b></td></tr>`).join("")}</tbody>
+          </table></div>
+        </div>
+      </div>`:""}
+      ${userSvcTab==="notices"?`
+      <div class="sim-card">
+        <div class="sim-teal-head"><div class="sim-teal-top"><h3>View Additional Notices and Orders</h3><div class="sim-teal-actions"><button class="help-btn" id="gen-sample-notice">+ Sample Practice Notice (ASMT-10)</button></div></div></div>
+        <div class="sim-card-body">
+          ${notices.length?`<div style="overflow-x:auto"><table class="sim-table">
+            <thead><tr><th>Ref No.</th><th>Form</th><th>Subject</th><th>Date</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>${notices.map(n=>`<tr><td class="mono">${esc(n.refNo)}</td><td><b>${esc(n.form)}</b></td><td>${esc(n.description)}${n.reply?`<div class="small" style="color:#1e8449">Reply: ${esc(n.reply)}</div>`:""}</td><td>${n.date}</td><td><span class="tag ${n.status==="Open"?"tag-amber":"tag-green"}">${esc(n.status)}</span></td>
+            <td>${n.status==="Open"?`<button class="sim-btn" data-reply-notice="${esc(n.refNo)}">Submit Reply</button>`:"Replied"}</td></tr>`).join("")}</tbody>
+          </table></div>`:`<p class="small">No notices found. Click <b>+ Sample Practice Notice (ASMT-10)</b> above to practice replying to a GST scrutiny notice.</p>`}
+        </div>
+      </div>`:""}
+      ${userSvcTab==="grievance"?`
+      <div class="sim-card">
+        <div class="sim-teal-head"><div class="sim-teal-top"><h3>Grievance Redressal Portal (Simulated)</h3></div></div>
+        <div class="sim-card-body">
+          <form id="grievance-form" class="sim-form mb">
+            <div class="sim-field"><label>Category <span class="req">*</span></label>
+              <select name="category"><option>Return Filing / GSTR-3B / GSTR-1</option><option>Registration / Amendment</option><option>Challan / Payment / Cash Ledger</option><option>Annual Aggregate Turnover Discrepancy</option><option>e-Way Bill / e-Invoice</option></select></div>
+            <div class="sim-field"><label>Description <span class="req">*</span></label><input name="subject" required placeholder="Describe your query or issue"></div>
+            <div class="full"><button class="sim-btn" type="submit">Lodge Grievance</button></div>
+          </form>
+          ${grievances.length?`<table class="sim-table">
+            <thead><tr><th>Ticket No.</th><th>Category</th><th>Description</th><th>Date</th><th>Status</th></tr></thead>
+            <tbody>${grievances.map(g=>`<tr><td class="mono">${g.ticketNo}</td><td>${esc(g.category)}</td><td>${esc(g.subject)}</td><td>${g.date}</td><td><span class="tag tag-blue">${esc(g.status)}</span></td></tr>`).join("")}</tbody>
+          </table>`:""}
+        </div>
+      </div>`:""}
+      ${userSvcTab==="duedates"?`
+      <div class="sim-card">
+        <div class="sim-teal-head"><div class="sim-teal-top"><h3>GST Compliance Calendar — Standard Due Dates</h3></div></div>
+        <div class="sim-card-body">
+          <table class="sim-table">
+            <thead><tr><th>Form</th><th>Description</th><th>Taxpayer Category</th><th>Due Date</th></tr></thead>
+            <tbody>
+              <tr><td><b>GSTR-1</b></td><td>Outward supplies statement</td><td>Monthly filers</td><td>11th of succeeding month</td></tr>
+              <tr><td><b>GSTR-1 (QRMP) / IFF</b></td><td>Quarterly GSTR-1 / Invoice Furnishing Facility</td><td>QRMP filers</td><td>13th of month after quarter (IFF: 13th monthly)</td></tr>
+              <tr><td><b>GSTR-3B</b></td><td>Summary return &amp; tax payment</td><td>Monthly filers</td><td>20th of succeeding month</td></tr>
+              <tr><td><b>GSTR-3B (QRMP)</b></td><td>Quarterly summary return</td><td>QRMP filers</td><td>22nd or 24th of month after quarter (state-wise)</td></tr>
+              <tr><td><b>CMP-08</b></td><td>Quarterly tax payment statement</td><td>Composition dealers</td><td>18th of month after quarter</td></tr>
+              <tr><td><b>GSTR-7 / GSTR-8</b></td><td>TDS / TCS return</td><td>Deductors / E-commerce</td><td>10th of succeeding month</td></tr>
+              <tr><td><b>GSTR-9 / 9C</b></td><td>Annual return &amp; reconciliation</td><td>Regular taxpayers</td><td>31st December after FY</td></tr>
+              <tr><td><b>GSTR-4</b></td><td>Annual return</td><td>Composition dealers</td><td>30th April after FY</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>`:""}
+    </div>`;
+  }
+
+  /* ---------------- SEARCH TAXPAYER PAGE ---------------- */
+  function vSearchTaxpayer(){
+    return `
+    <div class="sim-page">
+      ${crumb([["Home","home"],["Search Taxpayer","searchtaxpayer"]])}
+      <div class="sim-tabs2">
+        <button data-stab="gstin" class="${searchTab==="gstin"?"active":""}">Search by GSTIN / UIN</button>
+        <button data-stab="pan" class="${searchTab==="pan"?"active":""}">Search by PAN</button>
+        <button data-stab="comp" class="${searchTab==="comp"?"active":""}">Search Composition Taxpayer</button>
+      </div>
+      <div class="sim-card">
+        <div class="sim-teal-head"><div class="sim-teal-top"><h3>${searchTab==="gstin"?"Search Taxpayer by GSTIN / UIN":searchTab==="pan"?"Search Taxpayer by PAN":"Search Composition Taxpayer"}</h3></div></div>
+        <div class="sim-card-body">
+          <form id="page-search-form" class="sim-form">
+            <div class="sim-field"><label>${searchTab==="pan"?"PAN (10 characters)":"GSTIN / UIN (15 characters)"} <span class="req">*</span></label>
+              <input name="query" maxlength="${searchTab==="pan"?10:15}" required placeholder="${searchTab==="pan"?"e.g. ABCDE1234F":"e.g. 33ABCDE1234F1Z5"}"></div>
+            <div style="align-self:end"><button class="sim-btn" type="submit">SEARCH</button></div>
+          </form>
+          <div id="page-search-result" class="mt"></div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  /* ---------------- GST LAW REFERENCE ---------------- */
+  function vGstLaw(){
+    return `
+    <div class="sim-page">
+      ${crumb([["Home","home"],["GST Law","gstlaw"]])}
+      <h2 class="sim-h1">GST Law, Acts, Rules &amp; Practice Courses</h2>
+      <div class="sim-card">
+        <div class="sim-teal-head"><div class="sim-teal-top"><h3>GST Acts, Rules &amp; Rate Structure (Quick Reference)</h3></div></div>
+        <div class="sim-card-body">
+          <table class="sim-table">
+            <thead><tr><th>Statute / Topic</th><th>Key Scope &amp; Purpose</th></tr></thead>
+            <tbody>
+              <tr><td><b>CGST Act, 2017</b></td><td>Levy and collection of Central Tax on intra-state supplies of goods or services, registration (Sec 22–30), ITC (Sec 16–21), returns (Sec 37–48).</td></tr>
+              <tr><td><b>IGST Act, 2017</b></td><td>Levy of Integrated Tax on inter-state supplies, imports/exports (Sec 16 zero-rated), and Place of Supply rules (Sec 10–13).</td></tr>
+              <tr><td><b>SGST / UTGST Act, 2017</b></td><td>State/Union Territory tax on intra-state supplies mirroring CGST provisions.</td></tr>
+              <tr><td><b>GST (Compensation to States) Act, 2017</b></td><td>Compensation Cess on specified luxury/demerit goods (motor vehicles, aerated water, tobacco).</td></tr>
+              <tr><td><b>Standard GST Rate Slabs</b></td><td>0% (Exempt/Essential) · 5% · 12% · 18% · 28% (plus 0.25% rough diamonds, 3% gold/jewellery).</td></tr>
+            </tbody>
+          </table>
+          <div class="flex mt">
+            <a class="sim-btn" href="#/courses">Open 44 Free GST Course Modules →</a>
+            <a class="sim-btn green" href="#/exam">Take 120-Question Mock Exam →</a>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  /* ---------------- DOWNLOADS / OFFLINE TOOLS ---------------- */
+  function vDownloads(){
+    return `
+    <div class="sim-page">
+      ${crumb([["Home","home"],["Downloads","downloads"]])}
+      <h2 class="sim-h1">Downloads &amp; Offline Utilities (Simulated)</h2>
+      <div class="returns-grid">
+        <div class="ret-card">
+          <div class="ret-card-head"><span class="t">Returns Offline Tool (GSTR-1 / GSTR-2B)</span><span class="f">JSON Export</span></div>
+          <div class="ret-card-body"><p class="small mb">Download your current period's simulated GSTR-1 invoices in GST JSON schema format.</p>
+          <button class="sim-btn" id="dl-tool-g1">Download GSTR-1 JSON</button></div>
+        </div>
+        <div class="ret-card">
+          <div class="ret-card-head"><span class="t">GSTR-3B Summary Export</span><span class="f">CSV / Excel</span></div>
+          <div class="ret-card-body"><p class="small mb">Export Table 3.1 outward liability and Table 4 ITC summary for ${periodLabel(DB.sim.period)}.</p>
+          <button class="sim-btn" id="dl-tool-3b">Download GSTR-3B CSV</button></div>
+        </div>
+        <div class="ret-card">
+          <div class="ret-card-head"><span class="t">Filed Returns &amp; Challan Receipts</span><span class="f">Acknowledgements</span></div>
+          <div class="ret-card-body"><p class="small mb">View all filed return ARNs, paid CPIN challans, and print acknowledgements.</p>
+          <button class="sim-btn" data-go="filingstatus">Open Filing Status</button></div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  /* ---------------- NEWS AND UPDATES ---------------- */
+  function vNews(){
+    const items = [
+      ["22/02/2018","Advisory to Taxpayers on Improved GSTR-3B Return Filing Process","Auto-population of Table 3.1 from GSTR-1/1A, ITC reversal checks in Table 4, and cash ledger offset workflow."],
+      ["12/02/2018","Advisory to Exporters for filing Table 6A of GSTR-1 on GST Portal","Shipping Bill number, date, and port code validation for zero-rated export supplies and RFD-01 claims."],
+      ["12/02/2018","Advisory to the Exporters filing for Refund","Electronic filing of FORM GST RFD-01 for LUT exports and excess Electronic Cash Ledger balances."],
+      ["05/02/2018","Advisory for taxpayers on filing of GSTR-1 and GSTR-3B","Reconcile outward tax liability in GSTR-1 with Table 3.1 of GSTR-3B and verify GSTR-2B before claiming ITC."]
+    ];
+    return `
+    <div class="sim-page">
+      ${crumb([["Home","home"],["News and Updates","news"]])}
+      <h2 class="sim-h1">News and Updates</h2>
+      <div class="sim-panel">
+        ${items.map(it=>`<div class="news-item">
+          <div class="news-date">${it[0]}</div>
+          <h4 style="color:#1b5a9e;margin-bottom:4px">${it[1]}</h4>
+          <p class="small">${it[2]}</p>
+        </div>`).join("")}
+      </div>
+    </div>`;
+  }
+
   /* ---------------- render + chrome wrapper ---------------- */
   function render(){
     const app = document.getElementById("app");
     if(PROTECTED.includes(view) && !DB.sim.loggedIn) view = "login";
-    const views = { home:vHome, login:vLogin, dashboard:vDashboard, returns:vReturns, gstr1:vGstr1, gstr3b:vGstr3b, annual:vAnnual, ewaybill:vEwaybill, einvoice:vEinvoice, payments:vPayments, ledgers:vLedgers, rcm:vRcm, registration:vRegistration, filingstatus:vFilingStatus, help:vHelp };
+    const views = { home:vHome, login:vLogin, dashboard:vDashboard, returns:vReturns, gstr1:vGstr1, gstr3b:vGstr3b, annual:vAnnual, ewaybill:vEwaybill, einvoice:vEinvoice, payments:vPayments, ledgers:vLedgers, rcm:vRcm, registration:vRegistration, filingstatus:vFilingStatus, help:vHelp, refunds:vRefunds, userservices:vUserServices, hsn:vUserServices, duedates:vUserServices, grievance:vUserServices, notices:vUserServices, searchtaxpayer:vSearchTaxpayer, gstlaw:vGstLaw, downloads:vDownloads, news:vNews };
     app.innerHTML = layout((views[view]||vHome)());
     bind();
   }
@@ -1174,26 +1535,44 @@ const Simulator = (() => {
   function bindChromeOnly(){
     document.querySelectorAll("[data-view]").forEach(a => a.addEventListener("click", e => {
       e.preventDefault();
-      view = a.dataset.view;
+      const v = a.dataset.view;
+      if(["hsn","notices","grievance","duedates"].includes(v)) userSvcTab = v;
+      view = v;
+      if(location.hash !== "#/" && location.hash !== "#/simulator"){ location.hash = "#/"; }
+      else render();
+    }));
+    document.querySelectorAll("[data-search]").forEach(a => a.addEventListener("click", e => {
+      e.preventDefault();
+      searchTab = a.dataset.search;
+      view = "searchtaxpayer";
       if(location.hash !== "#/" && location.hash !== "#/simulator"){ location.hash = "#/"; }
       else render();
     }));
     const um = document.getElementById("sim-user-menu");
     if(um) um.addEventListener("click", openAccountModal);
-    const st = document.getElementById("search-taxpayer-link");
-    if(st) st.addEventListener("click", openSearchTaxpayer);
+    const bell = document.getElementById("sim-bell-btn");
+    if(bell) bell.addEventListener("click", () => { userSvcTab="notices"; view="userservices"; if(location.hash !== "#/") location.hash="#/"; else render(); });
   }
 
   function openAccountModal(){
-    showModal(`<div class="modal-head">My Account</div><div class="modal-body">
+    const t = DB.sim.taxpayer;
+    showModal(`<div class="modal-head">Taxpayer Profile — My Account</div><div class="modal-body">
       <table class="sim-table"><tbody>
-        <tr><td style="width:180px"><b>Legal Name</b></td><td>${esc(DB.sim.taxpayer.legalName)}</td></tr>
-        <tr><td><b>GSTIN</b></td><td class="mono">${esc(DB.sim.taxpayer.gstin)}</td></tr>
-        <tr><td><b>PAN</b></td><td class="mono">${esc(DB.sim.taxpayer.pan)}</td></tr>
-        <tr><td><b>State</b></td><td>${esc(DB.sim.taxpayer.state)}</td></tr>
+        <tr><td style="width:180px"><b>Legal Name</b></td><td>${esc(t.legalName)}</td></tr>
+        <tr><td><b>Trade Name</b></td><td>${esc(t.tradeName)}</td></tr>
+        <tr><td><b>GSTIN</b></td><td class="mono">${esc(t.gstin)}</td></tr>
+        <tr><td><b>PAN</b></td><td class="mono">${esc(t.pan)}</td></tr>
+        <tr><td><b>State</b></td><td>${esc(t.state)}</td></tr>
+        <tr><td><b>Address</b></td><td>${esc(t.address)}</td></tr>
+        <tr><td><b>Mobile / Email</b></td><td>${esc(t.mobile)} · ${esc(t.email)}</td></tr>
+        <tr><td><b>Return Filing Type</b></td><td><b>${esc(t.filingType)}</b></td></tr>
       </tbody></table>
-      <div class="close-row"><button class="sim-btn light" id="modal-close">Close</button>
-      <button class="sim-btn danger" id="sim-logout">Logout</button></div></div>`);
+      <div class="close-row">
+        <button class="sim-btn light" id="modal-amend-btn">Amend Profile</button>
+        <button class="sim-btn light" id="modal-close">Close</button>
+        <button class="sim-btn danger" id="sim-logout">Logout</button>
+      </div></div>`);
+    document.getElementById("modal-amend-btn").onclick = () => { modalHtml=""; renderModal(); regTab="amend"; view="registration"; render(); };
     document.getElementById("sim-logout").onclick = () => { modalHtml=""; renderModal(); DB.sim.loggedIn = false; save(); view="home"; render(); };
   }
 
@@ -1241,7 +1620,15 @@ const Simulator = (() => {
   }
 
   function bind(){
-    document.querySelectorAll("[data-view]").forEach(a => a.addEventListener("click", e => { e.preventDefault(); view = a.dataset.view; render(); }));
+    document.querySelectorAll("[data-view]").forEach(a => a.addEventListener("click", e => {
+      e.preventDefault();
+      const v = a.dataset.view;
+      if(["hsn","notices","grievance","duedates"].includes(v)) userSvcTab = v;
+      view = v; render();
+    }));
+    document.querySelectorAll("[data-search]").forEach(a => a.addEventListener("click", e => {
+      e.preventDefault(); searchTab = a.dataset.search; view = "searchtaxpayer"; render();
+    }));
     document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => { view = b.dataset.go; render(); }));
     const reset = document.getElementById("sim-reset");
     if(reset) reset.addEventListener("click", e => { e.preventDefault(); if(confirm("Reset all simulator data? Your course progress is kept.")){ resetSim(); view="home"; render(); } });
@@ -1249,9 +1636,8 @@ const Simulator = (() => {
 
     const um = document.getElementById("sim-user-menu");
     if(um) um.addEventListener("click", openAccountModal);
-
-    const st = document.getElementById("search-taxpayer-link");
-    if(st) st.addEventListener("click", openSearchTaxpayer);
+    const bell = document.getElementById("sim-bell-btn");
+    if(bell) bell.addEventListener("click", () => { userSvcTab="notices"; view="userservices"; render(); });
 
     // dashboard
     const dl = document.getElementById("ledger-download");
@@ -1284,6 +1670,25 @@ const Simulator = (() => {
     });
     const ric = document.getElementById("returns-info-close");
     if(ric) ric.addEventListener("click", e => { e.preventDefault(); returnsInfoDismissed = true; render(); });
+    const qrmpBtn = document.getElementById("qrmp-toggle");
+    if(qrmpBtn) qrmpBtn.addEventListener("click", e => {
+      e.preventDefault();
+      showModal(`<div class="modal-head">Opt-in for Quarterly Return (QRMP) / Filing Preference</div><div class="modal-body">
+        <form id="qrmp-form">
+          <div class="sim-field mb"><label>Select Return Filing Option</label>
+            <select name="ft">
+              <option value="Monthly" ${DB.sim.taxpayer.filingType==="Monthly"?"selected":""}>Monthly (GSTR-1 &amp; GSTR-3B every month)</option>
+              <option value="QRMP" ${DB.sim.taxpayer.filingType==="QRMP"?"selected":""}>QRMP — Quarterly Return Monthly Payment (Turnover ≤ ₹5 Cr)</option>
+              <option value="Composition" ${DB.sim.taxpayer.filingType==="Composition"?"selected":""}>Composition Taxpayer (CMP-08 Quarterly + GSTR-4 Annual)</option>
+            </select></div>
+          <div class="close-row"><button type="button" class="sim-btn light" id="modal-close">Cancel</button><button type="submit" class="sim-btn green">Save Preference</button></div>
+        </form></div>`);
+      document.getElementById("qrmp-form").addEventListener("submit", ev => {
+        ev.preventDefault();
+        DB.sim.taxpayer.filingType = new FormData(ev.target).get("ft");
+        modalHtml=""; renderModal(); save(); render();
+      });
+    });
     document.querySelectorAll("[data-offline]").forEach(b => b.addEventListener("click", () => {
       const form = b.dataset.offline;
       const sample = form === "GSTR1"
@@ -1324,6 +1729,19 @@ const Simulator = (() => {
     document.querySelectorAll("[data-subtab]").forEach(b => b.addEventListener("click", () => { gstr1SubTab = b.dataset.subtab; render(); }));
     const g1Ref = document.getElementById("g1-refresh");
     if(g1Ref) g1Ref.addEventListener("click", () => render());
+    const g1Cols = document.getElementById("g1-toggle-cols");
+    if(g1Cols) g1Cols.addEventListener("click", () => { gstr1ShowCols = !gstr1ShowCols; render(); });
+    const docsForm = document.getElementById("docs-form");
+    if(docsForm) docsForm.addEventListener("submit", e => {
+      e.preventDefault();
+      const fd = new FormData(docsForm);
+      DB.sim.docsIssued.push({
+        id: uid("DOC"), periodKey: periodKey(DB.sim.period),
+        nature: String(fd.get("nature")), srFrom: String(fd.get("srFrom")), srTo: String(fd.get("srTo")),
+        total: parseInt(fd.get("total"),10)||0, cancelled: parseInt(fd.get("cancelled"),10)||0
+      });
+      save(); render();
+    });
     const addToggle = document.getElementById("inv-add-toggle");
     if(addToggle) addToggle.addEventListener("click", () => { showInvForm = !showInvForm; editingInvId = null; render(); });
     document.querySelectorAll("[data-edit-inv]").forEach(b => b.addEventListener("click", e => {
@@ -1474,6 +1892,21 @@ const Simulator = (() => {
     document.querySelectorAll("[data-ewb-ext]").forEach(b => b.addEventListener("click", () => {
       const bill = DB.sim.ewaybills.find(x=>x.no===b.dataset.ewbExt);
       if(bill){ bill.validity = "Extended (+1 day)"; save(); render(); }
+    }));
+    document.querySelectorAll("[data-ewb-veh]").forEach(b => b.addEventListener("click", () => {
+      const bill = DB.sim.ewaybills.find(x=>x.no===b.dataset.ewbVeh);
+      if(!bill) return;
+      showModal(`<div class="modal-head">Update Vehicle No. (Part-B) — EWB ${bill.no}</div><div class="modal-body">
+        <form id="ewb-veh-form" class="sim-form">
+          <div class="sim-field full"><label>New Vehicle No. <span class="req">*</span></label><input name="vehicle" required value="${esc(bill.vehicle)}"></div>
+          <div class="sim-field full"><label>Reason</label><select name="reason"><option>Due to transshipment</option><option>Due to break down</option><option>First time update</option></select></div>
+          <div class="close-row full"><button type="button" class="sim-btn light" id="modal-close">Cancel</button><button type="submit" class="sim-btn green">Update Vehicle</button></div>
+        </form></div>`);
+      document.getElementById("ewb-veh-form").addEventListener("submit", ev => {
+        ev.preventDefault();
+        bill.vehicle = String(new FormData(ev.target).get("vehicle")).trim().toUpperCase();
+        modalHtml=""; renderModal(); save(); render();
+      });
     }));
 
     // e-Invoice
@@ -1638,6 +2071,149 @@ const Simulator = (() => {
       document.getElementById("trn-result").innerHTML = r
         ? `<div class="sim-alert success">Application found: <b>${esc(r.legalName)}</b> · GSTIN <span class="mono">${r.gstin}</span> · Status: <b>${r.status}</b></div>`
         : `<div class="sim-alert error">No application found for this TRN. Please check and try again.</div>`;
+    });
+    const amendf = document.getElementById("amend-form");
+    if(amendf) amendf.addEventListener("submit", e => {
+      e.preventDefault();
+      const fd = new FormData(amendf);
+      askOtp("Submit Registration Amendment", () => {
+        DB.sim.taxpayer.tradeName = String(fd.get("tradeName"));
+        DB.sim.taxpayer.address = String(fd.get("address"));
+        DB.sim.taxpayer.mobile = String(fd.get("mobile"));
+        DB.sim.taxpayer.email = String(fd.get("email"));
+        save(); render();
+        alert("Amendment approved (simulated). Profile updated.");
+      });
+    });
+    const cancelrf = document.getElementById("cancel-reg-form");
+    if(cancelrf) cancelrf.addEventListener("submit", e => {
+      e.preventDefault();
+      const fd = new FormData(cancelrf);
+      askOtp("Submit Cancellation Application (REG-16)", () => {
+        const a = arn();
+        const res = document.getElementById("cancel-reg-result");
+        if(res) res.innerHTML = `<div class="sim-alert success">Simulated REG-16 submitted. ARN: <b class="mono">${a}</b> · Reason: ${esc(fd.get("reason"))}</div>`;
+      });
+    });
+
+    // Track Payment Status (CPIN)
+    const trackCpin = document.getElementById("track-cpin-form");
+    if(trackCpin) trackCpin.addEventListener("submit", e => {
+      e.preventDefault();
+      const q = String(new FormData(trackCpin).get("cpin")).trim().toUpperCase();
+      const c = DB.sim.challans.find(x=>x.cpin.toUpperCase()===q);
+      document.getElementById("track-cpin-result").innerHTML = c
+        ? `<div class="sim-alert success">CPIN <b class="mono">${c.cpin}</b> · Amount: <b>₹ ${num(c.amount)}</b> · Mode: ${esc(c.mode)} · Status: <b>${esc(c.status)}</b></div>`
+        : `<div class="sim-alert error">No challan found with CPIN ${esc(q)} in this session.</div>`;
+    });
+
+    // Refunds (RFD-01)
+    document.querySelectorAll("[data-reftab]").forEach(b => b.addEventListener("click", () => { refundTab = b.dataset.reftab; render(); }));
+    const reff = document.getElementById("refund-form");
+    if(reff) reff.addEventListener("submit", e => {
+      e.preventDefault();
+      const fd = new FormData(reff);
+      const amt = parseFloat(fd.get("amount")) || 0;
+      if(amt <= 0){ alert("Enter a positive refund amount."); return; }
+      askOtp("Submit RFD-01 Refund Application", () => {
+        const a = "RFN" + String(Date.now()).slice(-10);
+        DB.sim.refunds.unshift({
+          arn: a, reason: String(fd.get("reason")), amount: amt,
+          period: periodLabel(DB.sim.period), date: todayStr(), status: "Provisional Ack Issued (RFD-02)"
+        });
+        refundTab = "track";
+        save(); render();
+      });
+    });
+
+    // User Services (HSN, Notices, Grievance, Due Dates)
+    document.querySelectorAll("[data-ustab]").forEach(b => b.addEventListener("click", () => { userSvcTab = b.dataset.ustab; render(); }));
+    const hsnIn = document.getElementById("hsn-search-in");
+    if(hsnIn) hsnIn.addEventListener("input", () => {
+      hsnQuery = hsnIn.value;
+      const tb = document.getElementById("hsn-tbody");
+      if(tb){
+        const q = hsnQuery.trim().toLowerCase();
+        const rows = HSN_CATALOG.filter(h => !q || h[0].includes(q) || h[1].toLowerCase().includes(q) || String(h[2])===q);
+        tb.innerHTML = rows.length ? rows.map(h=>`<tr><td class="mono"><b>${h[0]}</b></td><td>${esc(h[1])}</td><td>${h[3]}</td><td class="num"><b>${h[2]}%</b></td></tr>`).join("") : `<tr><td colspan="4">No matching HSN/SAC code found.</td></tr>`;
+      }
+    });
+    const genNotice = document.getElementById("gen-sample-notice");
+    if(genNotice) genNotice.addEventListener("click", () => {
+      DB.sim.notices.unshift({
+        refNo: "ZA33" + String(Date.now()).slice(-8), form: "ASMT-10",
+        description: "Discrepancy observed between GSTR-1 outward tax and GSTR-3B Table 3.1 for " + periodLabel(DB.sim.period),
+        date: todayStr(), status: "Open", reply: ""
+      });
+      save(); render();
+    });
+    document.querySelectorAll("[data-reply-notice]").forEach(b => b.addEventListener("click", () => {
+      const n = DB.sim.notices.find(x=>x.refNo===b.dataset.replyNotice);
+      if(!n) return;
+      showModal(`<div class="modal-head">Submit Reply (ASMT-11) — ${esc(n.refNo)}</div><div class="modal-body">
+        <form id="notice-reply-form" class="sim-form">
+          <div class="sim-field full"><label>Reply / Explanation <span class="req">*</span></label><textarea name="reply" required rows="3" placeholder="Explain reconciliation or tax payment via DRC-03"></textarea></div>
+          <div class="close-row full"><button type="button" class="sim-btn light" id="modal-close">Cancel</button><button type="submit" class="sim-btn green">File Reply (OTP)</button></div>
+        </form></div>`);
+      document.getElementById("notice-reply-form").addEventListener("submit", ev => {
+        ev.preventDefault();
+        n.reply = String(new FormData(ev.target).get("reply")).trim();
+        n.status = "Replied";
+        modalHtml=""; renderModal(); save(); render();
+      });
+    }));
+    const grvForm = document.getElementById("grievance-form");
+    if(grvForm) grvForm.addEventListener("submit", e => {
+      e.preventDefault();
+      const fd = new FormData(grvForm);
+      DB.sim.grievances.unshift({
+        ticketNo: "GRV" + String(Date.now()).slice(-8),
+        category: String(fd.get("category")), subject: String(fd.get("subject")),
+        date: todayStr(), status: "Open — Assigned to Helpdesk"
+      });
+      save(); render();
+    });
+
+    // Search Taxpayer Page
+    document.querySelectorAll("[data-stab]").forEach(b => b.addEventListener("click", () => { searchTab = b.dataset.stab; render(); }));
+    const psf = document.getElementById("page-search-form");
+    if(psf) psf.addEventListener("submit", e => {
+      e.preventDefault();
+      const q = String(new FormData(psf).get("query")||"").trim().toUpperCase();
+      const out = document.getElementById("page-search-result");
+      if(searchTab === "pan"){
+        if(!/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(q)){ out.innerHTML = `<div class="sim-alert error">Invalid PAN format. Enter 10 characters (e.g. ABCDE1234F).</div>`; return; }
+        const gstin = q === DB.sim.taxpayer.pan ? DB.sim.taxpayer.gstin : ("33" + q + "1Z5");
+        out.innerHTML = `<table class="sim-table"><thead><tr><th>GSTIN</th><th>State</th><th>Status</th></tr></thead>
+          <tbody><tr><td class="mono">${gstin}</td><td>Tamil Nadu</td><td><span class="tag tag-green">Active</span></td></tr></tbody></table>`;
+      } else {
+        if(!/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(q)){ out.innerHTML = `<div class="sim-alert error">Invalid GSTIN format. Enter 15 characters (e.g. 33ABCDE1234F1Z5).</div>`; return; }
+        const isDemo = q === DB.sim.taxpayer.gstin.toUpperCase();
+        const name = isDemo ? DB.sim.taxpayer.legalName : ("Demo Enterprise (" + q.slice(2,7) + ")");
+        const stCode = q.slice(0,2);
+        const type = searchTab === "comp" ? "Composition" : (isDemo ? DB.sim.taxpayer.filingType : "Regular");
+        out.innerHTML = `<table class="sim-table"><tbody>
+          <tr><td style="width:200px"><b>Legal Name of Business</b></td><td>${esc(name)}</td></tr>
+          <tr><td><b>GSTIN / UIN</b></td><td class="mono">${q}</td></tr>
+          <tr><td><b>State Code</b></td><td>${stCode}</td></tr>
+          <tr><td><b>Taxpayer Type</b></td><td>${esc(type)}</td></tr>
+          <tr><td><b>GSTN Status</b></td><td><span class="tag tag-green">Active</span></td></tr>
+        </tbody></table>`;
+      }
+    });
+
+    // Downloads & Offline Tools
+    const dlToolG1 = document.getElementById("dl-tool-g1");
+    if(dlToolG1) dlToolG1.addEventListener("click", () => {
+      const json = JSON.stringify({ gstin: DB.sim.taxpayer.gstin, fp: periodKey(DB.sim.period), b2b: periodInvoices(DB.sim.period).filter(i=>i.type==="B2B"), hsn: periodInvoices(DB.sim.period) }, null, 2);
+      const blob = new Blob([json], { type:"application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = "gstr1-" + periodKey(DB.sim.period) + ".json"; a.click();
+    });
+    const dlTool3b = document.getElementById("dl-tool-3b");
+    if(dlTool3b) dlTool3b.addEventListener("click", () => {
+      const c = gstr3bCalc(DB.sim.period);
+      downloadCSV("gstr3b-" + periodKey(DB.sim.period) + ".csv", [["Section","Amount (INR)"],["Table 3.1 Outward Taxable Value", c.outwardValue],["Table 3.1 Outward Tax", c.outwardTax],["Table 4 Net ITC", c.netItc],["Net Cash Payable", c.totalPayable]]);
     });
 
     // Downloads (acknowledgement = printable view)
