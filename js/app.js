@@ -29,7 +29,13 @@ function route(){
   window.scrollTo(0,0);
   stopExamTimer();
 
-  if(parts.length === 0 || parts[0] === "simulator"){ setNav("simulator"); Simulator.render(); return; }
+  if(parts.length === 0 || parts[0] === "simulator"){
+    setNav("simulator");
+    if(Simulator.getView() === "sampledata") Simulator.renderView("home");
+    else Simulator.render();
+    return;
+  }
+  if(parts[0] === "sample-data"){ setNav("sampledata"); Simulator.renderView("sampledata"); return; }
   if(parts[0] === "courses"){ setNav("courses"); Simulator.renderChrome(vCourses(), "courses"); return; }
   if(parts[0] === "course" && parts[1]){ setNav("courses"); Simulator.renderChrome(vCourseDetail(parts[1]), "courses"); return; }
   if(parts[0] === "lesson" && parts[1] && parts[2]){ setNav("courses"); Simulator.renderChrome(vLesson(parts[1], parts[2]), "courses"); bindLesson(parts[1], parts[2]); return; }

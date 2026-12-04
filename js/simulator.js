@@ -338,16 +338,15 @@ const Simulator = (() => {
     </div></div>`;
   }
 
-  function layout(content, showBannerAlways){
+  function layout(content){
     const loggedIn = DB.sim.loggedIn;
-    const showBanner = showBannerAlways || loggedIn || view !== "home";
     return `<div class="sim-shell">
       ${headerHtml(loggedIn)}
       ${navHtml(loggedIn)}
-      ${showBanner?`<div class="sim-demo-banner">▲ DEMO SITE — This portal is a simulation for educational purposes only. Data entered here is NOT submitted to the Government of India.</div>`:""}
       ${content}
       <div class="sim-footer">
         <b>Educational Simulation Only</b> — Not affiliated with the Government of India, CBIC, or GSTN. Always file real returns on <b>gst.gov.in</b>.
+        &nbsp;|&nbsp; <a href="#/sample-data">Sample Practice Data</a>
         &nbsp;|&nbsp; <a href="#/courses">Courses (44 Modules)</a>
         &nbsp;|&nbsp; <a href="#/exam">Mock Exam (120 Qs)</a>
         &nbsp;|&nbsp; <a href="#" id="sim-reset">Reset simulator data</a>
@@ -1501,11 +1500,110 @@ const Simulator = (() => {
     </div>`;
   }
 
+  /* ---------------- SAMPLE PRACTICE DATA (SEPARATE STUDENT SHEET) ---------------- */
+  const SAMPLE_DATASET = {
+    invoices: [
+      { type:"B2B", invNo:"MST/26-27/001", invDate:"2026-11-05", gstin:"29AABCU9603R1ZM", buyerState:"Karnataka", hsn:"0904", value:120000, rate:5, inter:true },
+      { type:"B2B", invNo:"MST/26-27/002", invDate:"2026-11-11", gstin:"33AABCM4512K1Z8", buyerState:"Tamil Nadu", hsn:"0910", value:85000, rate:5, inter:false },
+      { type:"B2B", invNo:"MST/26-27/003", invDate:"2026-11-15", gstin:"27AADCS0472N1Z1", buyerState:"Maharashtra", hsn:"9983", value:65000, rate:18, inter:true },
+      { type:"B2C-L", invNo:"MST/26-27/004", invDate:"2026-11-18", gstin:"", buyerState:"Kerala", hsn:"0901", value:280000, rate:5, inter:true },
+      { type:"B2C-S", invNo:"MST/26-27/005", invDate:"2026-11-20", gstin:"", buyerState:"Tamil Nadu", hsn:"2106", value:42000, rate:18, inter:false },
+      { type:"EXP", invNo:"EXP/26-27/001", invDate:"2026-11-22", gstin:"", buyerState:"", shipNo:"SB9941201", shipDate:"2026-11-22", hsn:"0904", value:150000, rate:0, inter:true },
+      { type:"CDN", invNo:"CN/26-27/001", invDate:"2026-11-24", gstin:"29AABCU9603R1ZM", buyerState:"Karnataka", hsn:"0904", value:10000, rate:5, inter:true }
+    ],
+    purchases: [
+      { invNo:"SUP-771", gstin:"29AAACP1234D1Z2", value:90000, rate:5 },
+      { invNo:"SUP-814", gstin:"33AAACS8811M1Z9", value:40000, rate:18 }
+    ],
+    rcm: [
+      { supplier:"Southern Goods Transport (GTA)", value:30000, rate:5 }
+    ]
+  };
+
+  function vSampleData(){
+    const k = periodKey(DB.sim.period);
+    const curCount = DB.sim.invoices.filter(i=>i.periodKey===k).length;
+    return `
+    <div class="sim-page">
+      ${crumb([["Home","home"],["Sample Practice Data","sampledata"]])}
+      <div class="flex-between mb">
+        <div>
+          <h2 class="sim-h1" style="margin-bottom:4px">Student Sample Practice Data (Separate Reference Sheet)</h2>
+          <p class="small">Use these realistic Indian GST scenarios to practice manually on the portal, or load them into your simulator in one click.</p>
+        </div>
+        <div class="flex">
+          <button class="sim-btn green" id="load-sample-btn">Load Sample Data into Portal</button>
+          <button class="sim-btn light" id="clear-sample-btn">Clear / Reset Portal</button>
+        </div>
+      </div>
+      <div id="sample-status-msg"></div>
+
+      <div class="sim-card">
+        <div class="sim-teal-head"><div class="sim-teal-top"><h3>1. Practice Login &amp; Counterparty GSTINs</h3></div></div>
+        <div class="sim-card-body">
+          <table class="sim-table">
+            <thead><tr><th>Role</th><th>GSTIN / PAN</th><th>State</th><th>Notes for Practice</th></tr></thead>
+            <tbody>
+              <tr><td><b>Your Practice Taxpayer</b></td><td class="mono">33ABCDE1234F1Z5</td><td>Tamil Nadu (33)</td><td>Use any password &amp; any 6-digit OTP to log in</td></tr>
+              <tr><td><b>Inter-state Buyer (Karnataka)</b></td><td class="mono">29AABCU9603R1ZM</td><td>Karnataka (29)</td><td>Use for B2B Inter-state (IGST) &amp; Credit Note</td></tr>
+              <tr><td><b>Intra-state Buyer (Tamil Nadu)</b></td><td class="mono">33AABCM4512K1Z8</td><td>Tamil Nadu (33)</td><td>Use for B2B Intra-state (CGST + SGST)</td></tr>
+              <tr><td><b>Inter-state Buyer (Maharashtra)</b></td><td class="mono">27AADCS0472N1Z1</td><td>Maharashtra (27)</td><td>Use for 18% Service / e-Invoice practice</td></tr>
+              <tr><td><b>Sample PAN (Search Taxpayer)</b></td><td class="mono">ABCDE1234F</td><td>All India</td><td>Try in Search Taxpayer → Search by PAN</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="sim-card">
+        <div class="sim-teal-head"><div class="sim-teal-top"><h3>2. Sample Outward Supplies for GSTR-1 (${periodLabel(DB.sim.period)} · Currently ${curCount} invoice(s) in portal)</h3></div></div>
+        <div class="sim-card-body">
+          <div style="overflow-x:auto"><table class="sim-table">
+            <thead><tr><th>Table / Type</th><th>Invoice No.</th><th>Date</th><th>Buyer GSTIN / POS</th><th>HSN</th><th class="num">Taxable (₹)</th><th class="num">Rate</th><th>Supply Type</th></tr></thead>
+            <tbody>
+              ${SAMPLE_DATASET.invoices.map(s=>`<tr>
+                <td><b>${s.type}</b></td><td class="mono">${s.invNo}</td><td>${s.invDate}</td>
+                <td class="mono">${s.gstin || (s.buyerState || "Export (LUT)")}</td><td>${s.hsn}</td>
+                <td class="num">${num(s.value)}</td><td class="num">${s.rate}%</td>
+                <td>${s.inter?"Inter-State (IGST)":"Intra-State (CGST+SGST)"}</td>
+              </tr>`).join("")}
+            </tbody>
+          </table></div>
+        </div>
+      </div>
+
+      <div class="sim-card">
+        <div class="sim-teal-head"><div class="sim-teal-top"><h3>3. Sample Inward Supplies (ITC / GSTR-2B) &amp; Reverse Charge (RCM)</h3></div></div>
+        <div class="sim-card-body">
+          <table class="sim-table">
+            <thead><tr><th>Section</th><th>Supplier / Invoice</th><th>GSTIN</th><th class="num">Taxable (₹)</th><th class="num">Rate</th><th class="num">Tax / ITC (₹)</th></tr></thead>
+            <tbody>
+              ${SAMPLE_DATASET.purchases.map(p=>`<tr><td><b>GSTR-2B / ITC</b></td><td class="mono">${p.invNo}</td><td class="mono">${p.gstin}</td><td class="num">${num(p.value)}</td><td class="num">${p.rate}%</td><td class="num">${num(p.value*p.rate/100)}</td></tr>`).join("")}
+              ${SAMPLE_DATASET.rcm.map(r=>`<tr><td><b>RCM 3.1(d)</b></td><td>${esc(r.supplier)}</td><td>Unregistered / GTA</td><td class="num">${num(r.value)}</td><td class="num">${r.rate}%</td><td class="num">${num(r.value*r.rate/100)}</td></tr>`).join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="sim-card">
+        <div class="sim-teal-head"><div class="sim-teal-top"><h3>4. Suggested Student Practice Workflow</h3></div></div>
+        <div class="sim-card-body">
+          <ol style="padding-left:20px;line-height:1.9;font-size:13.5px">
+            <li>Click <b>Load Sample Data into Portal</b> above (or enter the invoices manually in <b>Returns → GSTR-1</b>).</li>
+            <li>Log in with GSTIN <span class="mono">33ABCDE1234F1Z5</span>, open <b>Services → Returns → Returns Dashboard</b>, and verify <b>GSTR-1</b> Tables 4A/5A/6A/7/9B/12.</li>
+            <li>File <b>GSTR-1</b> with OTP, then open <b>GSTR-3B</b> to verify auto-populated Table 3.1 liability, Table 3.1(d) RCM, and Table 4 ITC.</li>
+            <li>Generate an <b>e-Way Bill</b> for invoice <span class="mono">MST/26-27/001</span> (value &gt; ₹50,000) and test <b>Part-B Update Vehicle</b>.</li>
+            <li>Create &amp; pay a <b>PMT-06 Challan</b>, file <b>GSTR-3B</b>, and download your acknowledgements in <b>Filing Status</b>.</li>
+          </ol>
+        </div>
+      </div>
+    </div>`;
+  }
+
   /* ---------------- render + chrome wrapper ---------------- */
   function render(){
     const app = document.getElementById("app");
     if(PROTECTED.includes(view) && !DB.sim.loggedIn) view = "login";
-    const views = { home:vHome, login:vLogin, dashboard:vDashboard, returns:vReturns, gstr1:vGstr1, gstr3b:vGstr3b, annual:vAnnual, ewaybill:vEwaybill, einvoice:vEinvoice, payments:vPayments, ledgers:vLedgers, rcm:vRcm, registration:vRegistration, filingstatus:vFilingStatus, help:vHelp, refunds:vRefunds, userservices:vUserServices, hsn:vUserServices, duedates:vUserServices, grievance:vUserServices, notices:vUserServices, searchtaxpayer:vSearchTaxpayer, gstlaw:vGstLaw, downloads:vDownloads, news:vNews };
+    const views = { home:vHome, login:vLogin, dashboard:vDashboard, returns:vReturns, gstr1:vGstr1, gstr3b:vGstr3b, annual:vAnnual, ewaybill:vEwaybill, einvoice:vEinvoice, payments:vPayments, ledgers:vLedgers, rcm:vRcm, registration:vRegistration, filingstatus:vFilingStatus, help:vHelp, refunds:vRefunds, userservices:vUserServices, hsn:vUserServices, duedates:vUserServices, grievance:vUserServices, notices:vUserServices, searchtaxpayer:vSearchTaxpayer, gstlaw:vGstLaw, downloads:vDownloads, news:vNews, sampledata:vSampleData };
     app.innerHTML = layout((views[view]||vHome)());
     bind();
   }
@@ -1517,11 +1615,11 @@ const Simulator = (() => {
     app.innerHTML = `<div class="sim-shell">
       ${headerHtml(loggedIn)}
       ${navHtml(loggedIn, activeSection)}
-      <div class="sim-demo-banner">▲ EDUCATIONAL SIMULATION — Free GST Practice Courses &amp; Mock Exam. Not affiliated with the Government of India or GSTN.</div>
       <div style="flex:1">${contentHtml}</div>
       <div class="sim-footer">
         <b>Educational Simulation Only</b> — Not affiliated with the Government of India, CBIC, or GSTN.
         &nbsp;|&nbsp; <a href="#/">GST Portal Home</a>
+        &nbsp;|&nbsp; <a href="#/sample-data">Sample Practice Data</a>
         &nbsp;|&nbsp; <a href="#/courses">Courses</a>
         &nbsp;|&nbsp; <a href="#/exam">Mock Exam</a>
         &nbsp;|&nbsp; <a href="#/progress">My Progress</a>
@@ -1530,6 +1628,8 @@ const Simulator = (() => {
     bindChromeOnly();
   }
 
+  function renderView(v){ view = v; render(); }
+  function getView(){ return view; }
   function setView(v){ view = v; if(location.hash !== "#/" && location.hash !== "#/simulator") location.hash = "#/"; else render(); }
 
   function bindChromeOnly(){
@@ -1624,10 +1724,13 @@ const Simulator = (() => {
       e.preventDefault();
       const v = a.dataset.view;
       if(["hsn","notices","grievance","duedates"].includes(v)) userSvcTab = v;
-      view = v; render();
+      view = v;
+      if(v !== "sampledata" && location.hash === "#/sample-data") location.hash = "#/";
+      else render();
     }));
     document.querySelectorAll("[data-search]").forEach(a => a.addEventListener("click", e => {
-      e.preventDefault(); searchTab = a.dataset.search; view = "searchtaxpayer"; render();
+      e.preventDefault(); searchTab = a.dataset.search; view = "searchtaxpayer";
+      if(location.hash === "#/sample-data") location.hash = "#/"; else render();
     }));
     document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => { view = b.dataset.go; render(); }));
     const reset = document.getElementById("sim-reset");
@@ -1637,7 +1740,7 @@ const Simulator = (() => {
     const um = document.getElementById("sim-user-menu");
     if(um) um.addEventListener("click", openAccountModal);
     const bell = document.getElementById("sim-bell-btn");
-    if(bell) bell.addEventListener("click", () => { userSvcTab="notices"; view="userservices"; render(); });
+    if(bell) bell.addEventListener("click", () => { userSvcTab="notices"; view="userservices"; if(location.hash === "#/sample-data") location.hash = "#/"; else render(); });
 
     // dashboard
     const dl = document.getElementById("ledger-download");
@@ -2216,6 +2319,41 @@ const Simulator = (() => {
       downloadCSV("gstr3b-" + periodKey(DB.sim.period) + ".csv", [["Section","Amount (INR)"],["Table 3.1 Outward Taxable Value", c.outwardValue],["Table 3.1 Outward Tax", c.outwardTax],["Table 4 Net ITC", c.netItc],["Net Cash Payable", c.totalPayable]]);
     });
 
+    // Sample Practice Data loader
+    const loadSampleBtn = document.getElementById("load-sample-btn");
+    if(loadSampleBtn) loadSampleBtn.addEventListener("click", () => {
+      const pk = periodKey(DB.sim.period);
+      DB.sim.invoices = DB.sim.invoices.filter(i => i.periodKey !== pk);
+      SAMPLE_DATASET.invoices.forEach(s => {
+        const sp = taxSplit(s.value, s.rate, s.inter);
+        DB.sim.invoices.push(Object.assign({ id: uid("INV"), periodKey: pk }, s, sp));
+      });
+      DB.sim.purchases = DB.sim.purchases.filter(p => p.periodKey !== pk);
+      SAMPLE_DATASET.purchases.forEach(p => {
+        DB.sim.purchases.push({ id: uid("PUR"), periodKey: pk, invNo: p.invNo, gstin: p.gstin, value: p.value, rate: p.rate, tax: p.value * p.rate / 100 });
+      });
+      DB.sim.rcmPurchases = DB.sim.rcmPurchases.filter(r => r.periodKey !== pk);
+      SAMPLE_DATASET.rcm.forEach(r => {
+        DB.sim.rcmPurchases.push({ id: uid("RCM"), periodKey: pk, supplier: r.supplier, value: r.value, rate: r.rate, tax: r.value * r.rate / 100 });
+      });
+      const totalItc = SAMPLE_DATASET.purchases.reduce((a,p)=>a + p.value*p.rate/100, 0);
+      DB.sim.ledger.itc = Math.max(DB.sim.ledger.itc, totalItc);
+      if(!DB.sim.ledger.cash) DB.sim.ledger.cash = 10000;
+      if(!DB.sim.ewaybills.some(e=>e.invoiceNo==="MST/26-27/001")){
+        DB.sim.ewaybills.unshift({ no: ewayNo(), invoiceNo:"MST/26-27/001", from:"Salem, Tamil Nadu", to:"Bengaluru, Karnataka", vehicle:"TN30AB4321", distance:210, validity:"2 day(s)", status:"Active", date: todayStr() });
+      }
+      save(); render();
+      const msg = document.getElementById("sample-status-msg");
+      if(msg) msg.innerHTML = `<div class="sim-alert success">Sample Practice Data loaded for <b>${periodLabel(DB.sim.period)}</b> (7 invoices, 2 ITC purchases, 1 RCM supply, 1 e-Way Bill, ₹10,000 Cash Ledger). <a href="#/" data-view="${DB.sim.loggedIn?"returns":"login"}"><b>${DB.sim.loggedIn?"Open File Returns →":"Login to Practice →"}</b></a></div>`;
+      if(msg) msg.querySelectorAll("[data-view]").forEach(a => a.addEventListener("click", ev => { ev.preventDefault(); view = a.dataset.view; location.hash = "#/"; render(); }));
+    });
+    const clearSampleBtn = document.getElementById("clear-sample-btn");
+    if(clearSampleBtn) clearSampleBtn.addEventListener("click", () => {
+      if(confirm("Clear all simulator invoices, returns, challans and reset to a clean portal?")){
+        resetSim(); render();
+      }
+    });
+
     // Downloads (acknowledgement = printable view)
     document.querySelectorAll("[data-dl]").forEach(b => b.addEventListener("click", () => {
       const f = DB.sim.filedReturns.find(x=>x.arn===b.dataset.dl);
@@ -2232,5 +2370,5 @@ const Simulator = (() => {
     }));
   }
 
-  return { render, renderChrome, setView };
+  return { render, renderChrome, renderView, getView, setView };
 })();
